@@ -86,8 +86,13 @@ struct RoleLoginView: View {
 
                 if session.isSigningIn { ProgressView("Verifying…").tint(theme.palette.accent).foregroundStyle(theme.palette.textSecondary) }
 
-                Text(session.deploymentURL?.host() ?? "")
-                    .font(Fonts.mono).foregroundStyle(theme.palette.textMuted).padding(.top, Spacing.lg)
+                VStack(spacing: Spacing.xs) {
+                    Text(session.deploymentURL?.host() ?? "")
+                        .font(Fonts.mono).foregroundStyle(theme.palette.textMuted)
+                    Button("Change deployment…") { Task { await session.resetDeployment() } }
+                        .font(Fonts.caption).tint(theme.palette.accent)
+                        .accessibilityHint("Returns to the deployment setup screen")
+                }.padding(.top, Spacing.lg)
             }
             .padding(.horizontal, Spacing.lg)
             .animation(.snappy, value: session.lastError)

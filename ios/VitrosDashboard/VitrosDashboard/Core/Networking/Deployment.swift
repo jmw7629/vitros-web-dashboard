@@ -6,6 +6,12 @@ enum Deployment {
     /// The VITROS production Convex deployment. Users can override it at setup or in Settings.
     static let production = URL(string: "https://youthful-cat-318.convex.cloud")!
 
+    /// True when the host is a Convex cloud deployment (or a local/self-hosted override with an explicit port).
+    static func looksLikeConvex(_ url: URL) -> Bool {
+        guard let host = url.host()?.lowercased() else { return false }
+        return host.hasSuffix(".convex.cloud") || url.port != nil
+    }
+
     /// Normalises user input into a Convex HTTP API base URL, or returns nil when it cannot be one.
     /// Accepts a bare deployment name, a `.convex.site` host (mapped to `.convex.cloud`) and any https URL.
     static func normalize(_ raw: String) -> URL? {

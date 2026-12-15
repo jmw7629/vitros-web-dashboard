@@ -21,3 +21,9 @@
 - Xcode 26.3 compiled the iOS project with two real errors: `chart.map(Color.init(hex:))` cannot resolve a custom `Color` extension initializer as a function reference (use a closure), and a tuple-heavy `Dictionary(grouping:).map{...}.sorted.suffix` chain exceeds the type checker's budget (use a named struct and a loop).
 - On the Mac via Remote Control, run one command per response: parallel Bash calls to the attached machine get no classifier verdict. `xcodebuild -destination id=<coredevice UUID>` is not accepted; build with `generic/platform=iOS` and install with `xcrun devicectl device install app --device <coredevice UUID> <path>.app`.
 - Team ID for automatic signing is readable from Xcode prefs: `defaults read com.apple.dt.Xcode | grep teamID`.
+
+## 2026-12-15 — Mobile sign-in against the VITROS Convex deployment
+- The production Convex deployment is `https://youthful-cat-318.convex.cloud` (public `VITE_CONVEX_URL`; recorded in issue #52). It is not in the repo, in Vercel env vars (injected by `npx convex deploy` at build), or on the dead production web host (all production Vercel deploys fail in `scripts/sync-convex-runtime.mjs` before Convex deploy). Mobile clients now pre-fill it.
+- `auth:signIn` with `{provider:"vitros-role", params:{role,secret|initials}}` via `POST /api/action` returns `{tokens:{token,refreshToken}}`; the token works as `Authorization: Bearer` for `auth:currentUser`. Verified from the Mac with curl.
+- Convex production masks uncaught errors as `[Request ID: …] Server Error`, so clients must translate sign-in failures themselves; superuser attempts are limited to 6 per hour (`convex/roleSignInLimiter.ts`), and failed probes hold a slot for the hour.
+- Mobile deployment URLs must be probed (`auth:currentUser` query) before saving; a stored non-`.convex.cloud` host is cleared on launch so the user lands back on setup.

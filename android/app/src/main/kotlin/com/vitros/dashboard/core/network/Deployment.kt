@@ -10,6 +10,13 @@ object Deployment {
     /** The VITROS production Convex deployment. Users can override it at setup or in Settings. */
     const val PRODUCTION = "https://youthful-cat-318.convex.cloud"
 
+    /** True when the host is a Convex cloud deployment (or a local/self-hosted override with an explicit port). */
+    fun looksLikeConvex(url: String): Boolean {
+        val uri = runCatching { URI(url) }.getOrNull() ?: return false
+        val host = uri.host?.lowercase() ?: return false
+        return host.endsWith(".convex.cloud") || uri.port > 0
+    }
+
     /**
      * Normalises user input into a Convex HTTP API base URL, or null when it cannot be one.
      * Accepts a bare deployment name, a `.convex.site` host (mapped to `.convex.cloud`) and any https URL.

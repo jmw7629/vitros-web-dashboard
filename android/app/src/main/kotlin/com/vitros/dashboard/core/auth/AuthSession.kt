@@ -49,7 +49,8 @@ class AuthSession(context: Context) {
         EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
     )
 
-    private val _state = MutableStateFlow(AuthState(deploymentUrl = prefs.getString(KEY_DEPLOYMENT, null)))
+    // A stored URL that is not a Convex deployment can never sign in; send the user back to setup.
+    private val _state = MutableStateFlow(AuthState(deploymentUrl = prefs.getString(KEY_DEPLOYMENT, null)?.takeIf(Deployment::looksLikeConvex)))
     val state: StateFlow<AuthState> = _state.asStateFlow()
     val client = ConvexClient(_state.value.deploymentUrl, secure.getString(KEY_TOKEN, null))
 
@@ -134,6 +135,14 @@ class AuthSession(context: Context) {
     }
 
     fun handleUnauthenticated() = clearSession()
+
+    /** Forgets the stored deployment and signs out, returning the app to first-run setup. */
+    fun resetDeployment() {
+        clearSession()
+        prefs.edit().remove(KEY_DEPLOYMENT).apply()
+        client.deploymentUrl = null
+        _state.update { it.copy(deploymentUrl = null, lastError = null) }
+    }
 
     private suspend fun fetchUser(): CurrentUser? {
         val value = client.query("auth:currentUser")

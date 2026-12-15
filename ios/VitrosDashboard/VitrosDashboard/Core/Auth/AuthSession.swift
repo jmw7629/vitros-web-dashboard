@@ -50,7 +50,9 @@ final class AuthSession {
     var role: UserRole { user?.userRole ?? .viewer }
 
     init() {
+        // A stored URL that is not a Convex deployment can never sign in; send the user back to setup.
         let stored = UserDefaults.standard.string(forKey: Keys.deployment).flatMap(URL.init(string:))
+            .flatMap { Deployment.looksLikeConvex($0) ? $0 : nil }
         deploymentURL = stored
         client = ConvexClient(deploymentURL: stored, token: Keychain.get(Keys.token))
     }
@@ -82,6 +84,15 @@ final class AuthSession {
         UserDefaults.standard.set(url.absoluteString, forKey: Keys.deployment)
         await client.configure(deploymentURL: url)
         return nil
+    }
+
+    /// Forgets the stored deployment and signs out, returning the app to first-run setup.
+    func resetDeployment() async {
+        await clearSession()
+        UserDefaults.standard.removeObject(forKey: Keys.deployment)
+        deploymentURL = nil
+        lastError = nil
+        await client.configure(deploymentURL: nil)
     }
 
     // MARK: - Session lifecycle

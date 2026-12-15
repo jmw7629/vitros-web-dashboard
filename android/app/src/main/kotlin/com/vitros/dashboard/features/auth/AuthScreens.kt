@@ -151,6 +151,9 @@ fun RoleLoginScreen() {
         state.lastError?.let { err ->
             Text(err, style = Fonts.caption, color = p.statusOut, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(Spacing.radiusSmall)).background(p.statusOut.copy(alpha = 0.12f)).padding(Spacing.md))
         }
-        Text(state.deploymentUrl?.removePrefix("https://") ?: "", style = Fonts.mono, color = p.textMuted)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(state.deploymentUrl?.removePrefix("https://") ?: "", style = Fonts.mono, color = p.textMuted)
+            TextButton({ session.resetDeployment() }) { Text("Change deployment…", style = Fonts.caption, color = p.accent) }
+        }
     }
 }
