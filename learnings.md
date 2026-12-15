@@ -10,3 +10,11 @@
   snake_case Supabase shapes for inventory and camelCase validated objects for REM.
 - 2026-12-15 · Cloud sessions cannot reach macmini.lan folders until the Mac's Claude app offers them to
   cloud sessions; Xcode builds/device installs must run on the Mac.
+
+## 2026-12-15 — Android (Kotlin/Compose) build
+- Android SDK is installable in the cloud container only once `dl.google.com` is allowed on the environment; it lives at `/opt/android-sdk` (platforms;android-35, build-tools;35.0.0). Gradle 8.14 + JDK 21 are preinstalled.
+- Maven Central rate-limits bursty Gradle resolution (HTTP 429). Retry with `--max-workers=2` and ~45 s backoff; the cache keeps what already downloaded.
+- `LazyListScope.items(list)` needs `import androidx.compose.foundation.lazy.items`; without it the `items(count: Int)` overload is picked and errors look like type mismatches on every row.
+- `Modifier.composed` needs `import androidx.compose.ui.composed`. Material3 `TopAppBar` needs `@OptIn(ExperimentalMaterial3Api::class)`.
+- `BuildConfig` is off by default in AGP 8: enable `buildFeatures { buildConfig = true }`.
+- `LoadPhase.Failed` carries the message as a sealed-class field; there is no separate `error` on state.
