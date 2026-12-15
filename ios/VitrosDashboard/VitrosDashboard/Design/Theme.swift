@@ -61,7 +61,7 @@ struct Palette {
         self.textPrimary = Color(hex: textPrimary); self.textSecondary = Color(hex: textSecondary); self.textMuted = Color(hex: textMuted)
         self.statusOk = Color(hex: statusOk); self.statusLow = Color(hex: statusLow); self.statusOut = Color(hex: statusOut); self.statusOver = Color(hex: statusOver)
         self.accent = Color(hex: accent); self.iconPurple = Color(hex: iconPurple)
-        self.chart = chart.map(Color.init(hex:))
+        self.chart = chart.map { Color(hex: $0) }
         self.navBg = Color(hex: navBg); self.inputBg = Color(hex: inputBg)
     }
 

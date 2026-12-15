@@ -177,11 +177,30 @@ struct InventoryTurnoverView: View {
     @Environment(InventoryStore.self) private var store
     @Environment(ThemeStore.self) private var theme
 
-    private var monthly: [(month: Date, out: Int, inQty: Int)] {
+    private struct MonthRow: Identifiable {
+        let month: Date
+        let out: Int
+        let inQty: Int
+        var id: Date { month }
+    }
+
+    private var monthly: [MonthRow] {
         let cal = Calendar.current
-        let grouped = Dictionary(grouping: store.transactions) { cal.date(from: cal.dateComponents([.year, .month], from: $0.timestamp)) ?? $0.timestamp }
-        return grouped.map { key, txs in (key, txs.filter { $0.mode == "OUT" }.reduce(0) { $0 + $1.qty }, txs.filter { $0.mode == "IN" || $0.mode == "RECEIVE" }.reduce(0) { $0 + $1.qty }) }
-            .sorted { $0.month < $1.month }.suffix(12).map { $0 }
+        let grouped: [Date: [Transaction]] = Dictionary(grouping: store.transactions) { tx in
+            cal.date(from: cal.dateComponents([.year, .month], from: tx.timestamp)) ?? tx.timestamp
+        }
+        var rows: [MonthRow] = []
+        for (month, txs) in grouped {
+            var out = 0
+            var inQty = 0
+            for tx in txs {
+                if tx.mode == "OUT" { out += tx.qty }
+                else if tx.mode == "IN" || tx.mode == "RECEIVE" { inQty += tx.qty }
+            }
+            rows.append(MonthRow(month: month, out: out, inQty: inQty))
+        }
+        rows.sort { $0.month < $1.month }
+        return Array(rows.suffix(12))
     }
 
     var body: some View {
@@ -194,7 +213,7 @@ struct InventoryTurnoverView: View {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     Text("Monthly movement").font(Fonts.heading).foregroundStyle(theme.palette.textPrimary)
                     Chart {
-                        ForEach(monthly, id: \.month) { row in
+                        ForEach(monthly) { row in
                             BarMark(x: .value("Month", row.month, unit: .month), y: .value("Out", row.out)).foregroundStyle(by: .value("Flow", "Consumed"))
                             BarMark(x: .value("Month", row.month, unit: .month), y: .value("In", row.inQty)).foregroundStyle(by: .value("Flow", "Received"))
                         }
