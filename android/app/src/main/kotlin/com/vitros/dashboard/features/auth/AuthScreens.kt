@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vitros.dashboard.LocalSession
 import com.vitros.dashboard.core.auth.RoleCredential
+import com.vitros.dashboard.core.network.Deployment
 import com.vitros.dashboard.design.*
 import kotlinx.coroutines.launch
 
@@ -75,19 +76,25 @@ private fun VitrosTextField(value: String, onValueChange: (String) -> Unit, plac
 fun DeploymentSetupScreen() {
     val p = LocalPalette.current
     val session = LocalSession.current
-    var url by remember { mutableStateOf("") }
-    var invalid by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    var url by remember { mutableStateOf(Deployment.PRODUCTION) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var connecting by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().padding(Spacing.xl).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         BrandMark(80)
         Spacer(Modifier.height(Spacing.xl))
         Text("Connect to VITROS", style = Fonts.title, color = p.textPrimary)
         Spacer(Modifier.height(Spacing.sm))
-        Text("Enter your Convex deployment URL. It is the public VITE_CONVEX_URL of the web dashboard.", style = Fonts.caption, color = p.textSecondary, textAlign = TextAlign.Center)
+        Text("Confirm the Convex deployment URL. It is the public VITE_CONVEX_URL of the web dashboard; the production deployment is pre-filled.", style = Fonts.caption, color = p.textSecondary, textAlign = TextAlign.Center)
         Spacer(Modifier.height(Spacing.xl))
-        VitrosTextField(url, { url = it; invalid = false }, "https://your-deployment.convex.cloud", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), mono = true, error = invalid)
-        if (invalid) Text("Use a full https:// URL, for example https://happy-animal-123.convex.cloud", style = Fonts.caption, color = p.statusOut, modifier = Modifier.padding(top = Spacing.sm))
+        VitrosTextField(url, { url = it; error = null }, "https://your-deployment.convex.cloud", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), mono = true, error = error != null)
+        error?.let { Text(it, style = Fonts.caption, color = p.statusOut, modifier = Modifier.padding(top = Spacing.sm)) }
         Spacer(Modifier.height(Spacing.lg))
-        PrimaryButton("Continue", BrandGradient.INDIGO, enabled = url.isNotBlank()) { invalid = !session.setDeploymentUrl(url) }
+        if (connecting) CircularProgressIndicator(color = p.accent, modifier = Modifier.padding(bottom = Spacing.sm))
+        PrimaryButton(if (connecting) "Connecting…" else "Continue", BrandGradient.INDIGO, enabled = url.isNotBlank() && !connecting) {
+            connecting = true
+            scope.launch { error = session.connect(url); connecting = false }
+        }
     }
 }
 

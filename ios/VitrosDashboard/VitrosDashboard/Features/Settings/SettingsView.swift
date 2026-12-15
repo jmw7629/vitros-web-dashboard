@@ -6,7 +6,7 @@ struct SettingsView: View {
     @Environment(InventoryStore.self) private var inventory
     @State private var editingURL = false
     @State private var urlDraft = ""
-    @State private var urlInvalid = false
+    @State private var urlError: String?
     @State private var confirmSignOut = false
 
     var body: some View {
@@ -58,12 +58,15 @@ struct SettingsView: View {
                     if editingURL {
                         TextField("https://…convex.cloud", text: $urlDraft).textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL).font(Fonts.mono)
                             .padding(Spacing.sm).background(RoundedRectangle(cornerRadius: 8).fill(theme.palette.inputBg))
-                            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(urlInvalid ? theme.palette.statusOut : .clear))
+                            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(urlError != nil ? theme.palette.statusOut : .clear))
+                        if let urlError { Text(urlError).font(Fonts.caption).foregroundStyle(theme.palette.statusOut) }
                         HStack {
                             Button("Save") {
-                                if session.setDeploymentURL(urlDraft) { editingURL = false; Task { await session.signOut() } } else { urlInvalid = true }
+                                Task {
+                                    if let message = await session.connect(urlDraft) { urlError = message } else { urlError = nil; editingURL = false; await session.signOut() }
+                                }
                             }.buttonStyle(.borderedProminent)
-                            Button("Cancel") { editingURL = false }.buttonStyle(.bordered)
+                            Button("Cancel") { editingURL = false; urlError = nil }.buttonStyle(.bordered)
                         }
                         Text("Changing the deployment signs you out.").font(Fonts.caption).foregroundStyle(theme.palette.textMuted)
                     } else {

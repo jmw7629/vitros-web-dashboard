@@ -37,7 +37,7 @@ fun SettingsScreen() {
     var confirmSignOut by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
     var draft by remember { mutableStateOf("") }
-    var invalid by remember { mutableStateOf(false) }
+    var urlError by remember { mutableStateOf<String?>(null) }
 
     Screen("Settings") {
         item { SectionHeader("Appearance", "Mirrors the web theme palettes") }
@@ -64,10 +64,11 @@ fun SettingsScreen() {
                     inv.lastLoaded?.let { MetricRow("Last sync", it.short()) }
                     MetricRow("Parts cached", inv.parts.size.fmt())
                     if (editing) {
-                        OutlinedTextField(draft, { draft = it; invalid = false }, Modifier.fillMaxWidth(), singleLine = true, isError = invalid, textStyle = Fonts.mono, placeholder = { Text("https://…convex.cloud", color = p.textMuted) })
+                        OutlinedTextField(draft, { draft = it; urlError = null }, Modifier.fillMaxWidth(), singleLine = true, isError = urlError != null, textStyle = Fonts.mono, placeholder = { Text("https://…convex.cloud", color = p.textMuted) })
+                        urlError?.let { Text(it, style = Fonts.caption, color = p.statusOut) }
                         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                            Button({ if (session.setDeploymentUrl(draft)) { editing = false; scope.launch { session.signOut() } } else invalid = true }) { Text("Save") }
-                            OutlinedButton({ editing = false }) { Text("Cancel") }
+                            Button({ scope.launch { val message = session.connect(draft); if (message == null) { editing = false; session.signOut() } else urlError = message } }) { Text("Save") }
+                            OutlinedButton({ editing = false; urlError = null }) { Text("Cancel") }
                         }
                         Text("Changing the deployment signs you out.", style = Fonts.caption, color = p.textMuted)
                     } else TextButton({ draft = auth.deploymentUrl ?: ""; editing = true }) { Text("Change deployment URL", style = Fonts.caption) }

@@ -57,13 +57,31 @@ final class AuthSession {
 
     // MARK: - Deployment
 
-    func setDeploymentURL(_ raw: String) -> Bool {
-        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        guard let url = URL(string: trimmed), url.scheme == "https", url.host() != nil else { return false }
+    /// Validates a deployment URL by asking it for the current user, then stores it.
+    /// Returns a user-presentable error, or nil on success.
+    func connect(_ raw: String) async -> String? {
+        guard let url = Deployment.normalize(raw) else {
+            return "Use a full https:// URL, for example \(Deployment.production.absoluteString)."
+        }
+        let probe = ConvexClient(deploymentURL: url, token: nil)
+        do {
+            _ = try await probe.query("auth:currentUser", args: NoArgs(), as: CurrentUser?.self)
+        } catch let error as ConvexError {
+            switch error {
+            case .unauthenticated:
+                break // The deployment answered; auth is enforced server-side.
+            case .transport(let message):
+                return "Could not reach \(url.host() ?? url.absoluteString): \(message)"
+            default:
+                return "\(url.host() ?? url.absoluteString) is not a VITROS Convex deployment. \(error.localizedDescription)"
+            }
+        } catch {
+            return "Could not verify the deployment: \(error.localizedDescription)"
+        }
         deploymentURL = url
         UserDefaults.standard.set(url.absoluteString, forKey: Keys.deployment)
-        Task { await client.configure(deploymentURL: url) }
-        return true
+        await client.configure(deploymentURL: url)
+        return nil
     }
 
     // MARK: - Session lifecycle
@@ -99,8 +117,33 @@ final class AuthSession {
             user = try await client.query("auth:currentUser", args: NoArgs(), as: CurrentUser?.self)
             if user == nil { throw ConvexError.server("Signed in, but no user profile was returned.") }
         } catch {
-            lastError = error.localizedDescription
+            lastError = Self.describeSignInFailure(error, credential: credential)
             await clearSession()
+        }
+    }
+
+    /// Convex masks uncaught server errors as "Server Error" in production. Translate that, and the
+    /// known server-side rejections, into something a person at the login screen can act on.
+    private static func describeSignInFailure(_ error: Error, credential: RoleCredential) -> String {
+        guard let convexError = error as? ConvexError else { return error.localizedDescription }
+        switch convexError {
+        case .notConfigured, .invalidURL:
+            return "The deployment URL is missing or invalid. Change it in Settings."
+        case .server(let message):
+            let generic = message.localizedCaseInsensitiveContains("Server Error")
+                && !message.localizedCaseInsensitiveContains("Uncaught")
+            switch credential {
+            case .superuser where generic || message.localizedCaseInsensitiveContains("Superuser verification failed"):
+                return "Superuser verification failed. Check the password. After 6 failed attempts, superuser sign-in is locked for an hour."
+            case .superuser where message.localizedCaseInsensitiveContains("not configured"):
+                return "Superuser sign-in is not configured on this deployment."
+            case .engineer where generic:
+                return "No active employee matches those initials."
+            default:
+                return message
+            }
+        default:
+            return convexError.localizedDescription
         }
     }
 

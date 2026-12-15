@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import com.vitros.dashboard.core.network.ConvexClient
+import com.vitros.dashboard.core.network.Deployment
 import com.vitros.dashboard.core.network.ConvexException
 import com.vitros.dashboard.core.network.get
 import com.vitros.dashboard.core.network.str
@@ -52,14 +53,43 @@ class AuthSession(context: Context) {
     val state: StateFlow<AuthState> = _state.asStateFlow()
     val client = ConvexClient(_state.value.deploymentUrl, secure.getString(KEY_TOKEN, null))
 
-    fun setDeploymentUrl(raw: String): Boolean {
-        val trimmed = raw.trim().trimEnd('/')
-        val ok = Regex("^https://[A-Za-z0-9.-]+(:\\d+)?$").matches(trimmed)
-        if (!ok) return false
-        prefs.edit().putString(KEY_DEPLOYMENT, trimmed).apply()
-        client.deploymentUrl = trimmed
-        _state.update { it.copy(deploymentUrl = trimmed) }
-        return true
+    /** Validates the deployment by asking it for the current user, then stores it. Returns an error, or null on success. */
+    suspend fun connect(raw: String): String? {
+        val url = Deployment.normalize(raw) ?: return "Use a full https:// URL, for example ${Deployment.PRODUCTION}."
+        val probe = ConvexClient(url, null)
+        try {
+            probe.query("auth:currentUser")
+        } catch (_: ConvexException.Unauthenticated) {
+            // The deployment answered; authorization is enforced server-side.
+        } catch (e: ConvexException.Transport) {
+            return "Could not reach ${url.removePrefix("https://")}: ${e.message}"
+        } catch (e: Exception) {
+            return "${url.removePrefix("https://")} is not a VITROS Convex deployment. ${e.message ?: ""}".trim()
+        }
+        prefs.edit().putString(KEY_DEPLOYMENT, url).apply()
+        client.deploymentUrl = url
+        _state.update { it.copy(deploymentUrl = url) }
+        return null
+    }
+
+    /**
+     * Convex masks uncaught server errors as "Server Error" in production. Translate that, and the
+     * known server-side rejections, into something a person at the login screen can act on.
+     */
+    private fun describeSignInFailure(e: Exception, credential: RoleCredential): String {
+        val message = e.message ?: "Sign-in failed"
+        if (e is ConvexException.NotConfigured) return "The deployment URL is missing or invalid. Change it in Settings."
+        if (e !is ConvexException.Server) return message
+        val generic = message.contains("Server Error", ignoreCase = true) && !message.contains("Uncaught", ignoreCase = true)
+        return when (credential) {
+            is RoleCredential.Superuser -> when {
+                message.contains("not configured", ignoreCase = true) -> "Superuser sign-in is not configured on this deployment."
+                generic || message.contains("Superuser verification failed", ignoreCase = true) ->
+                    "Superuser verification failed. Check the password. After 6 failed attempts, superuser sign-in is locked for an hour."
+                else -> message
+            }
+            is RoleCredential.Engineer -> if (generic) "No active employee matches those initials." else message
+        }
     }
 
     suspend fun restore() {
@@ -92,7 +122,7 @@ class AuthSession(context: Context) {
             _state.update { it.copy(user = user) }
         } catch (e: Exception) {
             clearSession()
-            _state.update { it.copy(lastError = e.message ?: "Sign-in failed") }
+            _state.update { it.copy(lastError = describeSignInFailure(e, credential)) }
         } finally {
             _state.update { it.copy(isSigningIn = false) }
         }
