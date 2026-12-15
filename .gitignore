@@ -13,3 +13,8 @@ __pycache__/
 
 # Disposable database verification dependencies
 .verification/
+
+# Mobile build artifacts
+*.apk
+*.aab
+*.ipa
