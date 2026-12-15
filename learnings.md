@@ -18,3 +18,6 @@
 - `Modifier.composed` needs `import androidx.compose.ui.composed`. Material3 `TopAppBar` needs `@OptIn(ExperimentalMaterial3Api::class)`.
 - `BuildConfig` is off by default in AGP 8: enable `buildFeatures { buildConfig = true }`.
 - `LoadPhase.Failed` carries the message as a sealed-class field; there is no separate `error` on state.
+- Xcode 26.3 compiled the iOS project with two real errors: `chart.map(Color.init(hex:))` cannot resolve a custom `Color` extension initializer as a function reference (use a closure), and a tuple-heavy `Dictionary(grouping:).map{...}.sorted.suffix` chain exceeds the type checker's budget (use a named struct and a loop).
+- On the Mac via Remote Control, run one command per response: parallel Bash calls to the attached machine get no classifier verdict. `xcodebuild -destination id=<coredevice UUID>` is not accepted; build with `generic/platform=iOS` and install with `xcrun devicectl device install app --device <coredevice UUID> <path>.app`.
+- Team ID for automatic signing is readable from Xcode prefs: `defaults read com.apple.dt.Xcode | grep teamID`.
