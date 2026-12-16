@@ -145,7 +145,7 @@ export const internalGet = internalQuery({
 
 export const recordInbound = internalMutation({
   args: {
-    kind: v.union(v.literal("isi"), v.literal("dhr")),
+    kind: v.union(v.literal("isi"), v.literal("dhr"), v.literal("prod")),
     resendEmailId: v.string(),
     attachmentKey: v.string(),
     fromAddress: v.string(),
@@ -183,6 +183,7 @@ export const setExtracting = internalMutation({
   handler: async (ctx, { id, actor }) => {
     const doc = await ctx.db.get(id);
     if (!doc) throw new Error("Report not found");
+    if (doc.kind === "prod") throw new Error("Production workbooks are read by the REM importer");
     if (doc.status !== "received" && doc.status !== "failed" && doc.status !== "ready")
       throw new Error("This report can no longer be re-read");
     await ctx.db.patch(id, { status: "extracting", error: undefined, updatedAt: Date.now() });
@@ -236,6 +237,7 @@ export const beginSubmit = internalMutation({
   handler: async (ctx, { id }) => {
     const doc = await ctx.db.get(id);
     if (!doc) throw new Error("Report not found");
+    if (doc.kind === "prod") throw new Error("Production workbooks are applied through the REM importer");
     if (doc.status !== "ready" && doc.status !== "submitted") throw new Error("Report is not ready to submit");
     if (!doc.lines.length) throw new Error("Report has no lines");
     if (doc.kind === "dhr" && !doc.instrumentSn) throw new Error("Instrument serial number is required for a DHR");
@@ -272,5 +274,20 @@ export const finishSubmit = internalMutation({
       history: [...doc.history, { at: now, actor, action: failed ? "submit_partial" : "submitted", detail: `${posted} posted, ${failed} failed` }],
     });
     return { posted, failed };
+  },
+});
+
+/** Called by the REM importer after it applies an emailed production workbook. */
+export const markProductionApplied = mutation({
+  args: { id: v.id("emailIntakeDocuments"), fileHash: v.string(), summary: v.string() },
+  handler: async (ctx, { id, fileHash, summary }) => {
+    const actor = await requireCapability(ctx, "rem.write");
+    const doc = await ctx.db.get(id);
+    if (!doc || doc.kind !== "prod") throw new Error("Production workbook not found");
+    const now = Date.now();
+    await ctx.db.patch(id, {
+      status: "submitted", submittedBy: String(actor), submittedAt: now, updatedAt: now,
+      history: [...doc.history, { at: now, actor: String(actor), action: "applied_to_rem", detail: `${clean(summary)} · ${fileHash.slice(0, 12)}` }],
+    });
   },
 });

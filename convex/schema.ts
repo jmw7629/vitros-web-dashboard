@@ -356,7 +356,7 @@ export default defineSchema({
   // history record). The AI-read lines are a draft: a person reviews and edits the
   // report, then submits it, which posts each line through the inventory ledger RPC.
   emailIntakeDocuments: defineTable({
-    kind: v.union(v.literal("isi"), v.literal("dhr")),
+    kind: v.union(v.literal("isi"), v.literal("dhr"), v.literal("prod")),
     status: v.union(
       v.literal("received"), v.literal("extracting"), v.literal("ready"),
       v.literal("failed"), v.literal("submitted"), v.literal("archived"),

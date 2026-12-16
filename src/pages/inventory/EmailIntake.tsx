@@ -1,5 +1,6 @@
 import { cloneElement, useEffect, useId, useMemo, useState } from "react";
 import { useAction, useMutation, useQuery } from "convex/react";
+import { Link } from "react-router-dom";
 import {
   Archive, ArchiveRestore, CheckCircle2, Download, FileText, Folder, FolderOpen, Inbox, Loader2,
   Plus, RefreshCw, Save, Sparkles, Trash2, TriangleAlert,
@@ -8,8 +9,8 @@ import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { WebCard, theme } from "../../components/vitros/SharedComponents";
 
-type Kind = "isi" | "dhr";
-type Tab = "isi" | "dhr" | "archived";
+type Kind = "isi" | "dhr" | "prod";
+type Tab = Kind | "archived";
 type DocId = Id<"emailIntakeDocuments">;
 type Line = { lineNo: number; partNumber: string; description: string; qty: number; page?: string; confidence?: number };
 type Match = { lineNo: number; status: "matched" | "ambiguous" | "not_found"; partNumber: string | null; qtyOnHand: number | string | null };
@@ -17,6 +18,7 @@ type Match = { lineNo: number; status: "matched" | "ambiguous" | "not_found"; pa
 const KIND_META: Record<Kind, { label: string; inbox: string; effect: string; accent: string }> = {
   isi: { label: "Incoming Stock Intake", inbox: "isi@", effect: "Adds to Stock Summary", accent: "#12a573" },
   dhr: { label: "DHR", inbox: "dhr@", effect: "Deducts from Stock Summary", accent: "#a855f7" },
+  prod: { label: "Production workbook", inbox: "prod@", effect: "Updates REM WIP, Kanban and plans", accent: "#0ea5e9" },
 };
 
 const STATUS_LABEL: Record<string, string> = {
@@ -50,6 +52,7 @@ export function EmailIntake() {
   const counts = useMemo(() => ({
     isi: open?.filter((d) => d.kind === "isi" && d.status !== "submitted").length ?? 0,
     dhr: open?.filter((d) => d.kind === "dhr" && d.status !== "submitted").length ?? 0,
+    prod: open?.filter((d) => d.kind === "prod" && d.status !== "submitted").length ?? 0,
     archived: archived?.length ?? 0,
   }), [open, archived]);
 
@@ -69,7 +72,7 @@ export function EmailIntake() {
       </header>
 
       <div role="tablist" aria-label="Intake queues" className="flex gap-2 flex-wrap">
-        {(["isi", "dhr", "archived"] as Tab[]).map((t) => {
+        {(["isi", "dhr", "prod", "archived"] as Tab[]).map((t) => {
           const active = t === tab;
           const label = t === "archived" ? "Archive" : KIND_META[t].label;
           return (
@@ -219,7 +222,7 @@ function ReportPanel({ id }: { id: DocId }) {
   });
 
   const downloadCsv = () => {
-    const head = doc.kind === "isi"
+    const head = doc.kind !== "dhr"
       ? [["Report", meta.label], ["Document", doc.documentRef], ["PO", doc.poNumber ?? ""]]
       : [["Report", meta.label], ["Document", doc.documentRef], ["Instrument SN", doc.instrumentSn ?? ""], ["Work order", doc.woNumber ?? ""]];
     const meta2 = [["From", doc.fromAddress], ["Received", fmtDate(doc.receivedAt)], ["Submitted", fmtDate(doc.submittedAt)], ["Original file", doc.filename], []];
@@ -263,7 +266,12 @@ function ReportPanel({ id }: { id: DocId }) {
             <FileText className="w-4 h-4" aria-hidden /> View original
           </a>
         )}
-        {(doc.status === "received" || doc.status === "failed" || doc.status === "ready") && (
+        {doc.kind === "prod" && !isArchived && (
+          <Link to={`/rem/import?intake=${id}`} className="btn-3d px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 text-white" style={{ backgroundColor: meta.accent }}>
+            <Sparkles className="w-4 h-4" aria-hidden /> {doc.status === "submitted" ? "Re-open in REM importer" : "Review & apply to REM"}
+          </Link>
+        )}
+        {doc.kind !== "prod" && (doc.status === "received" || doc.status === "failed" || doc.status === "ready") && (
           <button disabled={!!busy && busy !== "match"} onClick={() => run("extract", async () => { setDirty(false); await extract({ id }); })}
             className="btn-3d px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 text-white disabled:opacity-50" style={{ backgroundColor: "#4f46e5" }}>
             {busy === "extract" ? <Loader2 className="w-4 h-4 animate-spin" /> : doc.status === "received" ? <Sparkles className="w-4 h-4" /> : <RefreshCw className="w-4 h-4" />}
@@ -288,7 +296,15 @@ function ReportPanel({ id }: { id: DocId }) {
       {doc.status === "failed" && doc.error && <p className="text-sm" style={{ color: theme.statusOut }} role="alert">AI read failed: {doc.error}. Re-read, or enter the lines by hand.</p>}
       {message && <p className="text-sm" role={message.tone === "error" ? "alert" : "status"} style={{ color: message.tone === "ok" ? theme.statusOk : theme.statusOut }}>{message.text}</p>}
 
-      {(doc.lines.length > 0 || editable) && (
+      {doc.kind === "prod" && (
+        <p className="text-sm" style={{ color: theme.textSecondary }}>
+          {doc.status === "submitted"
+            ? `Applied to REM ${fmtDate(doc.submittedAt)}. Units finished in the workbook left the Kanban; units no longer listed were removed from the boards.`
+            : "The REM importer previews every section first. Applying adds new units, updates existing ones, marks earlier stages done, moves finished units off the Kanban and removes units no longer in the workbook."}
+        </p>
+      )}
+
+      {doc.kind !== "prod" && (doc.lines.length > 0 || editable) && (
         <>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Document / reference"><input className={input} style={inputStyle} disabled={!editable} value={header.documentRef} onChange={(e) => { setDirty(true); setHeader({ ...header, documentRef: e.target.value }); }} /></Field>

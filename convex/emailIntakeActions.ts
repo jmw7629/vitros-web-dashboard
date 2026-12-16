@@ -17,6 +17,8 @@ declare const process: { env: Record<string, string | undefined> };
 
 const MAX_ATTACHMENT_BYTES = 15 * 1024 * 1024;
 const ACCEPTED_TYPES = /^(application\/pdf|image\/(png|jpe?g|webp|heic|heif|tiff?))$/i;
+const WORKBOOK_TYPES = /^application\/(vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet|vnd\.ms-excel|octet-stream)$/i;
+const MAX_WORKBOOK_BYTES = 25 * 1024 * 1024;
 const SIGNATURE_TOLERANCE_SECONDS = 5 * 60;
 
 // ---------- webhook ----------
@@ -60,12 +62,13 @@ async function verifySvix(secret: string, headers: Headers, body: string): Promi
   });
 }
 
-function kindFromRecipients(to: unknown): "isi" | "dhr" | null {
+function kindFromRecipients(to: unknown): "isi" | "dhr" | "prod" | null {
   const list = Array.isArray(to) ? to : [to];
   for (const raw of list) {
     const local = String(raw ?? "").toLowerCase().match(/([a-z0-9._+-]+)@/)?.[1];
     if (local === "isi") return "isi";
     if (local === "dhr") return "dhr";
+    if (local === "prod") return "prod";
   }
   return null;
 }
@@ -96,7 +99,7 @@ export const resendInbound = httpAction(async (ctx, request) => {
 
 export const ingestEmail = internalAction({
   args: {
-    kind: v.union(v.literal("isi"), v.literal("dhr")),
+    kind: v.union(v.literal("isi"), v.literal("dhr"), v.literal("prod")),
     emailId: v.string(),
     fromAddress: v.string(),
     subject: v.string(),
@@ -117,11 +120,15 @@ export const ingestEmail = internalAction({
       const filename = asString(att.filename) || "scan";
       const size = asFiniteNumber(att.size) ?? 0;
       const url = asString(att.download_url);
-      if (!url || !ACCEPTED_TYPES.test(contentType) || size > MAX_ATTACHMENT_BYTES) continue;
+      // Production mail carries the REM workbook; ISI/DHR carry scans.
+      const isWorkbook = /\.xlsx?$/i.test(filename) && WORKBOOK_TYPES.test(contentType);
+      const accepted = args.kind === "prod" ? isWorkbook : ACCEPTED_TYPES.test(contentType);
+      const limit = args.kind === "prod" ? MAX_WORKBOOK_BYTES : MAX_ATTACHMENT_BYTES;
+      if (!url || !accepted || size > limit) continue;
       const file = await fetch(url);
       if (!file.ok) throw new Error(`Attachment download failed (${file.status})`);
       const blob = await file.blob();
-      if (blob.size > MAX_ATTACHMENT_BYTES) continue;
+      if (blob.size > limit) continue;
       const fileId = await ctx.storage.store(new Blob([blob], { type: contentType }));
       await ctx.runMutation(internal.emailIntake.recordInbound, {
         kind: args.kind,
