@@ -39,5 +39,5 @@ echo "Built $APP"
 if [ "${1:-}" = "--install" ] && [ -n "${2:-}" ]; then
   echo "==> Installing on $2"
   xcrun devicectl device install app --device "$2" "$APP"
-  xcrun devicectl device process launch --device "$2" --terminate-existing com.vitros.remcommandcenter
+  xcrun devicectl device process launch --device "$2" --terminate-existing com.vitros.inventory.dashboard
 fi
