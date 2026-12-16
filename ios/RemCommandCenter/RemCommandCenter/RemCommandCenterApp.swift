@@ -9,8 +9,9 @@ import SwiftUI
 struct RemCommandCenterApp: App {
     var body: some Scene {
         WindowGroup {
+            // Keep the page inside the safe area so nothing sits under the notch,
+            // Dynamic Island or home indicator in portrait or landscape.
             WebShellView()
-                .ignoresSafeArea()
                 .background(WebShell.pageBackground.ignoresSafeArea())
                 .preferredColorScheme(.dark)
         }
