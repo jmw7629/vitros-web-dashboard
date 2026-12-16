@@ -1,0 +1,236 @@
+import SwiftUI
+import UIKit
+import WebKit
+
+/// Shared constants for the embedded web app.
+enum WebShell {
+    /// Private URL scheme the bundled web build is served from. Using a real origin
+    /// (instead of file://) keeps client-side routing, localStorage and module scripts working.
+    static let scheme = "rem"
+    static let host = "app"
+    static let startURL = URL(string: "\(scheme)://\(host)/")!
+    /// Matches the web app's `<body>` background so there is no flash on launch.
+    static let pageBackground = Color(red: 12 / 255, green: 17 / 255, blue: 27 / 255)
+    static let pageBackgroundUI = UIColor(red: 12 / 255, green: 17 / 255, blue: 27 / 255, alpha: 1)
+
+    /// The production web build, copied in by `build.sh`.
+    static var webRoot: URL? {
+        guard let url = Bundle.main.url(forResource: "Web", withExtension: "bundle") else { return nil }
+        let index = url.appendingPathComponent("index.html")
+        return FileManager.default.fileExists(atPath: index.path) ? url : nil
+    }
+}
+
+/// Serves files from `Web.bundle`. Unknown extensionless paths fall back to
+/// `index.html` so React Router deep links and reloads work.
+final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
+    private let root: URL
+
+    init(root: URL) { self.root = root.standardizedFileURL }
+
+    func webView(_ webView: WKWebView, start task: any WKURLSchemeTask) {
+        guard let url = task.request.url else {
+            task.didFailWithError(URLError(.badURL))
+            return
+        }
+        var relative = url.path
+        if relative.isEmpty || relative == "/" { relative = "/index.html" }
+        var file = root.appendingPathComponent(String(relative.dropFirst())).standardizedFileURL
+
+        var isDirectory: ObjCBool = false
+        let inside = file.path.hasPrefix(root.path + "/")
+        let exists = inside && FileManager.default.fileExists(atPath: file.path, isDirectory: &isDirectory) && !isDirectory.boolValue
+        if !exists {
+            guard file.pathExtension.isEmpty else {
+                respond(task, url: url, status: 404, mime: "text/plain", data: Data("Not found".utf8))
+                return
+            }
+            file = root.appendingPathComponent("index.html")
+        }
+
+        do {
+            let data = try Data(contentsOf: file)
+            respond(task, url: url, status: 200, mime: Self.mimeType(for: file.pathExtension), data: data)
+        } catch {
+            task.didFailWithError(error)
+        }
+    }
+
+    func webView(_ webView: WKWebView, stop task: any WKURLSchemeTask) {}
+
+    private func respond(_ task: any WKURLSchemeTask, url: URL, status: Int, mime: String, data: Data) {
+        let headers = [
+            "Content-Type": mime,
+            "Content-Length": String(data.count),
+            "Cache-Control": "no-cache",
+        ]
+        guard let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: headers) else {
+            task.didFailWithError(URLError(.cannotParseResponse))
+            return
+        }
+        task.didReceive(response)
+        task.didReceive(data)
+        task.didFinish()
+    }
+
+    private static func mimeType(for ext: String) -> String {
+        switch ext.lowercased() {
+        case "html", "htm": return "text/html; charset=utf-8"
+        case "js", "mjs": return "text/javascript; charset=utf-8"
+        case "css": return "text/css; charset=utf-8"
+        case "json", "map": return "application/json"
+        case "webmanifest": return "application/manifest+json"
+        case "svg": return "image/svg+xml"
+        case "png": return "image/png"
+        case "jpg", "jpeg": return "image/jpeg"
+        case "gif": return "image/gif"
+        case "webp": return "image/webp"
+        case "ico": return "image/x-icon"
+        case "woff": return "font/woff"
+        case "woff2": return "font/woff2"
+        case "ttf": return "font/ttf"
+        case "wasm": return "application/wasm"
+        case "txt": return "text/plain; charset=utf-8"
+        case "pdf": return "application/pdf"
+        default: return "application/octet-stream"
+        }
+    }
+}
+
+struct WebShellView: View {
+    var body: some View {
+        if let root = WebShell.webRoot {
+            WebView(root: root)
+        } else {
+            VStack(spacing: 12) {
+                Text("REM Command Center").font(.title2.bold())
+                Text("The web build is missing from this app. Rebuild it with ios/RemCommandCenter/build.sh.")
+                    .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            }
+            .padding(32)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+}
+
+private struct WebView: UIViewRepresentable {
+    let root: URL
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> WKWebView {
+        let configuration = WKWebViewConfiguration()
+        configuration.setURLSchemeHandler(BundleSchemeHandler(root: root), forURLScheme: WebShell.scheme)
+        configuration.websiteDataStore = .default()
+        configuration.allowsInlineMediaPlayback = true
+        configuration.mediaTypesRequiringUserActionForPlayback = []
+        configuration.defaultWebpagePreferences.allowsContentJavaScript = true
+
+        let webView = WKWebView(frame: .zero, configuration: configuration)
+        webView.navigationDelegate = context.coordinator
+        webView.uiDelegate = context.coordinator
+        webView.allowsBackForwardNavigationGestures = true
+        webView.isOpaque = false
+        webView.backgroundColor = WebShell.pageBackgroundUI
+        webView.scrollView.backgroundColor = WebShell.pageBackgroundUI
+        // The page uses viewport-fit=cover and env(safe-area-inset-*) itself.
+        webView.scrollView.contentInsetAdjustmentBehavior = .never
+        #if DEBUG
+        webView.isInspectable = true
+        #endif
+
+        let refresh = UIRefreshControl()
+        refresh.tintColor = .white
+        refresh.addTarget(context.coordinator, action: #selector(Coordinator.reload(_:)), for: .valueChanged)
+        webView.scrollView.refreshControl = refresh
+
+        context.coordinator.webView = webView
+        webView.load(URLRequest(url: WebShell.startURL))
+        return webView
+    }
+
+    func updateUIView(_ webView: WKWebView, context: Context) {}
+
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+        weak var webView: WKWebView?
+
+        @objc func reload(_ sender: UIRefreshControl) {
+            webView?.reload()
+        }
+
+        // MARK: Navigation
+
+        func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
+            guard let url = action.request.url, let scheme = url.scheme?.lowercased() else {
+                decisionHandler(.cancel)
+                return
+            }
+            if scheme == WebShell.scheme || scheme == "about" || scheme == "blob" || scheme == "data" {
+                decisionHandler(.allow)
+                return
+            }
+            // Leaving the app's own pages (links, mail, phone): hand off to the system.
+            if action.targetFrame?.isMainFrame ?? true {
+                UIApplication.shared.open(url)
+                decisionHandler(.cancel)
+                return
+            }
+            decisionHandler(.allow)
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            webView.scrollView.refreshControl?.endRefreshing()
+        }
+
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: any Error) {
+            webView.scrollView.refreshControl?.endRefreshing()
+        }
+
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            webView.reload()
+        }
+
+        // MARK: UI
+
+        /// target="_blank" and window.open: open outside the app.
+        func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+            if let url = action.request.url {
+                if url.scheme == WebShell.scheme { webView.load(action.request) } else { UIApplication.shared.open(url) }
+            }
+            return nil
+        }
+
+        /// Camera access for the Scan Kiosk. iOS still shows its own permission prompt the first time.
+        func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType, decisionHandler: @escaping @MainActor (WKPermissionDecision) -> Void) {
+            decisionHandler(origin.protocol == WebShell.scheme ? .grant : .prompt)
+        }
+
+        func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping @MainActor () -> Void) {
+            let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler() })
+            present(alert, from: webView, orElse: completionHandler)
+        }
+
+        func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping @MainActor (Bool) -> Void) {
+            let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in completionHandler(false) })
+            alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler(true) })
+            present(alert, from: webView) { completionHandler(false) }
+        }
+
+        func webView(_ webView: WKWebView, runJavaScriptTextInputPanelWithPrompt prompt: String, defaultText: String?, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping @MainActor (String?) -> Void) {
+            let alert = UIAlertController(title: nil, message: prompt, preferredStyle: .alert)
+            alert.addTextField { $0.text = defaultText }
+            alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in completionHandler(nil) })
+            alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler(alert.textFields?.first?.text) })
+            present(alert, from: webView) { completionHandler(nil) }
+        }
+
+        private func present(_ alert: UIAlertController, from webView: WKWebView, orElse fallback: @escaping () -> Void) {
+            var top = webView.window?.rootViewController
+            while let presented = top?.presentedViewController { top = presented }
+            guard let top else { fallback(); return }
+            top.present(alert, animated: true)
+        }
+    }
+}

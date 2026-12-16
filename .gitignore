@@ -18,3 +18,7 @@ __pycache__/
 *.apk
 *.aab
 *.ipa
+
+# REM Command Center iOS shell: web build copied in by ios/RemCommandCenter/build.sh
+ios/RemCommandCenter/RemCommandCenter/Web.bundle/*
+!ios/RemCommandCenter/RemCommandCenter/Web.bundle/.gitkeep
