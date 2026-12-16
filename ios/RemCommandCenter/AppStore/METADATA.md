@@ -10,8 +10,8 @@ Paste each field into App Store Connect → your app → iOS App 1.0.
 | Age rating | 4+ (answer "None" to every content question) |
 | Price | Free |
 | Copyright | 2026 <your name or company> |
-| Support URL | <a page you control, e.g. a GitHub README or company intranet page> |
-| Privacy Policy URL | <required — host PRIVACY.md text somewhere public> |
+| Support URL | https://rem-command-center.netlify.app/ |
+| Privacy Policy URL | https://rem-command-center.netlify.app/privacy.html |
 
 ## Promotional text (170)
 Track parts, kits and analyzer remanufacturing in one place — with secure role-based sign-in and a complete audit trail of every inventory move.
