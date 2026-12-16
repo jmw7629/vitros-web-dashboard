@@ -323,7 +323,7 @@ function parseAnalyzers(sheet: XLSX.WorkSheet, sheetName: string) {
   return { analyzers, skippedRows, warnings };
 }
 
-function parseTracker(sheet: XLSX.WorkSheet, sheetName: string, year: number) {
+function parseTracker(sheet: XLSX.WorkSheet, sheetName: string, year: number, warnings: string[]) {
   const rows = matrix(sheet);
   const headerIndex = rows.findIndex((row) => row.filter((value) => normalize(value) === "product").length >= 4);
   if (headerIndex < 0) throw new Error("REM Tracker product groups were not found");
@@ -397,6 +397,17 @@ function parseTracker(sheet: XLSX.WorkSheet, sheetName: string, year: number) {
         ensureFormulaCache(sheet, sheetName, r, col, field);
         return nonNegative(row[col], field, max);
       };
+      // Actuals and forecasts are optional: a broken cell is left unreported and shown in the
+      // preview, the same as analyzer progress, instead of blocking the whole workbook. Plan stays
+      // required and still stops the import.
+      const readOptional = (col: number | undefined, label: string, max: number) => {
+        try {
+          return readNonNeg(col, label, max);
+        } catch (error) {
+          warnings.push(`Tracker ${product} week ${week} ${label}: left unreported (${error instanceof Error ? error.message : "invalid value"}).`);
+          return undefined;
+        }
+      };
       trackerWeekly.push({
         sourceKey,
         year,
@@ -405,13 +416,13 @@ function parseTracker(sheet: XLSX.WorkSheet, sheetName: string, year: number) {
         weekNumber: week,
         weekStart: cols.date === undefined ? undefined : toIsoDate(row[cols.date]),
         plan,
-        actual: readNonNeg(cols.actual, "actual", 100_000),
-        quarterPlan: readNonNeg(cols.quarterPlan, "quarterPlan", 1_000_000),
-        quarterActual: readNonNeg(cols.quarterActual, "quarterActual", 1_000_000),
-        totalPlan: readNonNeg(cols.totalPlan, "totalPlan", 1_000_000),
-        totalActual: readNonNeg(cols.totalActual, "totalActual", 1_000_000),
-        weeklyForecast: readNonNeg(cols.weeklyForecast, "weeklyForecast", 100_000),
-        accumulatedForecast: readNonNeg(cols.accumulatedForecast, "accumulatedForecast", 1_000_000),
+        actual: readOptional(cols.actual, "actual", 100_000),
+        quarterPlan: readOptional(cols.quarterPlan, "quarterPlan", 1_000_000),
+        quarterActual: readOptional(cols.quarterActual, "quarterActual", 1_000_000),
+        totalPlan: readOptional(cols.totalPlan, "totalPlan", 1_000_000),
+        totalActual: readOptional(cols.totalActual, "totalActual", 1_000_000),
+        weeklyForecast: readOptional(cols.weeklyForecast, "weeklyForecast", 100_000),
+        accumulatedForecast: readOptional(cols.accumulatedForecast, "accumulatedForecast", 1_000_000),
       });
     }
   }
@@ -714,7 +725,7 @@ export function parseAuthoritativeRemWorkbook(
   const unimportedSheets = workbook.SheetNames.filter((name) => !importedSheets.includes(name));
 
   const { analyzers, skippedRows, warnings } = parseAnalyzers(workbook.Sheets[wip.name], wip.name);
-  const { trackerWeekly, targets } = parseTracker(workbook.Sheets[trackerSheet], trackerSheet, planYear);
+  const { trackerWeekly, targets } = parseTracker(workbook.Sheets[trackerSheet], trackerSheet, planYear, warnings);
   const buildPlan = parseBuildPlan(workbook.Sheets[buildPlanSheet], buildPlanSheet, planYear);
   const staff = parseStaff(workbook.Sheets[staffSheet], staffSheet, planYear);
   const weeklyNotes = parseWeeklyNotes(workbook.Sheets[notesSheet], notesSheet, planYear);
