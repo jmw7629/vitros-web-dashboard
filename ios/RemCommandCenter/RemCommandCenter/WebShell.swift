@@ -9,6 +9,17 @@ enum WebShell {
     static let scheme = "rem"
     static let host = "app"
     static let startURL = URL(string: "\(scheme)://\(host)/")!
+    /// Lay the page out at desktop width (the web app's `lg` breakpoint) on every device,
+    /// so phones get the full dashboard instead of the condensed mobile layout. Pinch-zoom stays on.
+    static let desktopWidth = 1280
+    static let desktopViewportScript = """
+    (function () {
+      var m = document.querySelector('meta[name=viewport]');
+      if (!m) { m = document.createElement('meta'); m.name = 'viewport'; document.head.appendChild(m); }
+      var w = Math.max(\(desktopWidth), screen.width);
+      m.content = 'width=' + w + ', viewport-fit=cover';
+    })();
+    """
     /// Matches the web app's `<body>` background so there is no flash on launch.
     static let pageBackground = Color(red: 12 / 255, green: 17 / 255, blue: 27 / 255)
     static let pageBackgroundUI = UIColor(red: 12 / 255, green: 17 / 255, blue: 27 / 255, alpha: 1)
@@ -125,6 +136,9 @@ private struct WebView: UIViewRepresentable {
         configuration.allowsInlineMediaPlayback = true
         configuration.mediaTypesRequiringUserActionForPlayback = []
         configuration.defaultWebpagePreferences.allowsContentJavaScript = true
+        configuration.defaultWebpagePreferences.preferredContentMode = .desktop
+        configuration.userContentController.addUserScript(WKUserScript(
+            source: WebShell.desktopViewportScript, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
 
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = context.coordinator
