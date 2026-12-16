@@ -400,13 +400,17 @@ function parseTracker(sheet: XLSX.WorkSheet, sheetName: string, year: number, wa
       // Actuals and forecasts are optional: a broken cell is left unreported and shown in the
       // preview, the same as analyzer progress, instead of blocking the whole workbook. Plan stays
       // required and still stops the import.
+      // Only an Excel error cell is downgraded; out-of-range or non-numeric values still stop the import.
       const readOptional = (col: number | undefined, label: string, max: number) => {
+        if (col === undefined) return undefined;
+        const addr = XLSX.utils.encode_cell({ r, c: col });
         try {
-          return readNonNeg(col, label, max);
+          ensureFormulaCache(sheet, sheetName, r, col, `${sourceKey} ${label} at ${sheetName}!${addr}`);
         } catch (error) {
           warnings.push(`Tracker ${product} week ${week} ${label}: left unreported (${error instanceof Error ? error.message : "invalid value"}).`);
           return undefined;
         }
+        return readNonNeg(col, label, max);
       };
       trackerWeekly.push({
         sourceKey,
