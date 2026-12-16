@@ -151,6 +151,7 @@ export const KNOWN_ROUTES = [
   "/sap-analytics",
   "/cycle-count",
   "/dhr-scanner",
+  "/email-intake",
   "/health-heatmap",
   "/e-connectivity",
   "/executive-report",

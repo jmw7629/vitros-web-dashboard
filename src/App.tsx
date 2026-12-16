@@ -20,6 +20,7 @@ import { SapStaging } from "./pages/inventory/SapStaging";
 import { SapAnalytics } from "./pages/inventory/SapAnalytics";
 import { CycleCount } from "./pages/inventory/CycleCount";
 import { DhrScanner } from "./pages/inventory/DhrScanner";
+import { EmailIntake } from "./pages/inventory/EmailIntake";
 import { HealthHeatmap } from "./pages/inventory/HealthHeatmap";
 import { RemDashboard } from "./pages/rem/RemDashboard";
 import { MorningSnapshot } from "./pages/rem/MorningSnapshot";
@@ -142,6 +143,11 @@ function App() {
           <Route path="/dhr-scanner" element={
             <RoleGuard route="/dhr-scanner" role={typedRole} fallback={roleDefaultRoute}>
               <DhrScanner />
+            </RoleGuard>
+          } />
+          <Route path="/email-intake" element={
+            <RoleGuard route="/email-intake" role={typedRole} fallback={roleDefaultRoute}>
+              <EmailIntake />
             </RoleGuard>
           } />
           <Route path="/health-heatmap" element={<HealthHeatmap />} />

@@ -50,6 +50,7 @@ export const NAV_DEFAULTS = {
     { label: "DHR Scanner", icon: "📋", path: "/dhr-scanner", iconBg: "from-purple-500 to-purple-700", visible: true, order: 17 },
     { label: "Health Heatmap", icon: "🗺️", path: "/health-heatmap", iconBg: "from-red-400 to-red-600", visible: true, order: 18 },
     { label: "e-Connectivity", icon: "🌐", path: "/e-connectivity", iconBg: "from-cyan-500 to-blue-700", visible: true, order: 19 },
+    { label: "Email Intake", icon: "📥", path: "/email-intake", iconBg: "from-indigo-500 to-indigo-700", visible: true, order: 20 },
   ] as NavItemConfig[],
   remItems: [
     { label: "REM Dashboard", icon: "🏭", path: "/rem/dashboard", iconBg: "from-teal-500 to-teal-700", visible: true, order: 0 },
@@ -95,6 +96,7 @@ export const NAV_DEFAULTS = {
     "/sap-analytics": "SAP Analytics",
     "/cycle-count": "Cycle Count",
     "/dhr-scanner": "DHR Scanner",
+    "/email-intake": "Email Intake",
     "/health-heatmap": "Health Heatmap",
     "/e-connectivity": "e-Connectivity",
     "/rem/dashboard": "REM Dashboard",

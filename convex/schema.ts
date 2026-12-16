@@ -352,4 +352,45 @@ export default defineSchema({
     actor: v.string(),
   }).index("by_correlationId", ["correlationId"])
     .index("by_appliedAt", ["appliedAt"]),
+  // Scanned forms that arrive by email (ISI = incoming stock intake, DHR = device
+  // history record). The AI-read lines are a draft: a person reviews and edits the
+  // report, then submits it, which posts each line through the inventory ledger RPC.
+  emailIntakeDocuments: defineTable({
+    kind: v.union(v.literal("isi"), v.literal("dhr")),
+    status: v.union(
+      v.literal("received"), v.literal("extracting"), v.literal("ready"),
+      v.literal("failed"), v.literal("submitted"), v.literal("archived"),
+    ),
+    resendEmailId: v.string(),
+    attachmentKey: v.string(),
+    fromAddress: v.string(),
+    subject: v.string(),
+    receivedAt: v.number(),
+    fileId: v.id("_storage"),
+    filename: v.string(),
+    contentType: v.string(),
+    documentRef: v.string(),
+    poNumber: v.optional(v.string()),
+    instrumentSn: v.optional(v.string()),
+    woNumber: v.optional(v.string()),
+    lines: v.array(v.object({
+      lineNo: v.number(),
+      partNumber: v.string(),
+      description: v.string(),
+      qty: v.number(),
+      page: v.optional(v.string()),
+      confidence: v.optional(v.number()),
+      edited: v.boolean(),
+      postedAt: v.optional(v.number()),
+      postError: v.optional(v.string()),
+    })),
+    error: v.optional(v.string()),
+    aiModel: v.optional(v.string()),
+    history: v.array(v.object({ at: v.number(), actor: v.string(), action: v.string(), detail: v.optional(v.string()) })),
+    submittedBy: v.optional(v.string()),
+    submittedAt: v.optional(v.number()),
+    archivedAt: v.optional(v.number()),
+    updatedAt: v.number(),
+  }).index("by_attachmentKey", ["attachmentKey"])
+    .index("by_status_receivedAt", ["status", "receivedAt"]),
 });
