@@ -27,3 +27,9 @@
 - `auth:signIn` with `{provider:"vitros-role", params:{role,secret|initials}}` via `POST /api/action` returns `{tokens:{token,refreshToken}}`; the token works as `Authorization: Bearer` for `auth:currentUser`. Verified from the Mac with curl.
 - Convex production masks uncaught errors as `[Request ID: …] Server Error`, so clients must translate sign-in failures themselves; superuser attempts are limited to 6 per hour (`convex/roleSignInLimiter.ts`), and failed probes hold a slot for the hour.
 - Mobile deployment URLs must be probed (`auth:currentUser` query) before saving; a stored non-`.convex.cloud` host is cleared on launch so the user lands back on setup.
+
+## 2026-12-16 — REM Command Center iOS shell
+- `ios/RemCommandCenter` embeds the production web build (`dist/`) in `Web.bundle` and serves it over the private `rem://app/` scheme from a WKWebView. A `.bundle` folder inside a synchronized Xcode group is copied whole, so asset paths survive; plain folders would be flattened.
+- The web build cannot be produced in the cloud container: `xlsx` comes from `cdn.sheetjs.com`, which the proxy blocks.
+- On the Mac, never `npm ci` on `/Volumes/PRFT`: the external drive takes ~2 minutes per package. Export the reviewed commit with `git archive <sha> | tar -x -C /tmp/remweb`, install and build there (9 s), then copy `dist/.` into `Web.bundle`.
+- `devicectl` installs fail with "unable to locate a device" when the iPhone is locked or off the Mac's network; `xcrun devicectl list devices` shows it as `unavailable`.
