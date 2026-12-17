@@ -38,6 +38,8 @@ import type * as enterpriseUploadActions from "../enterpriseUploadActions.js";
 import type * as enterpriseUploadSchema from "../enterpriseUploadSchema.js";
 import type * as enterpriseUploads from "../enterpriseUploads.js";
 import type * as http from "../http.js";
+import type * as emailIntake from "../emailIntake.js";
+import type * as emailIntakeActions from "../emailIntakeActions.js";
 import type * as incomingStockActions from "../incomingStockActions.js";
 import type * as incomingStockDeterministicIdentity from "../incomingStockDeterministicIdentity.js";
 import type * as incomingStockPdfOcr from "../incomingStockPdfOcr.js";
@@ -112,6 +114,8 @@ declare const fullApi: ApiFromModules<{
   enterpriseUploadSchema: typeof enterpriseUploadSchema;
   enterpriseUploads: typeof enterpriseUploads;
   http: typeof http;
+  emailIntake: typeof emailIntake;
+  emailIntakeActions: typeof emailIntakeActions;
   incomingStockActions: typeof incomingStockActions;
   incomingStockDeterministicIdentity: typeof incomingStockDeterministicIdentity;
   incomingStockPdfOcr: typeof incomingStockPdfOcr;

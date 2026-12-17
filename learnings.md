@@ -1,0 +1,36 @@
+# learnings.md
+
+- 2026-12-15 · iOS: Xcode 16 `PBXFileSystemSynchronizedRootGroup` (objectVersion 77) lets a hand-written
+  pbxproj pick up every file under the target folder; use `GENERATE_INFOPLIST_FILE=YES` with
+  `INFOPLIST_KEY_*` build settings instead of a checked-in Info.plist to avoid duplicate-output errors.
+- 2026-12-15 · iOS: Convex HTTP API (`POST /api/{query|mutation|action}` with `{path,args,format:"json"}`)
+  works without the Swift SDK; Convex Auth credentials providers sign in via action `auth:signIn`
+  with `{provider:"vitros-role", params:{...}}` and return `tokens.token` to send as a Bearer header.
+- 2026-12-15 · iOS: `supabaseGateway:*` and `remReadActions:*` are the authenticated read surface; rows are
+  snake_case Supabase shapes for inventory and camelCase validated objects for REM.
+- 2026-12-15 · Cloud sessions cannot reach macmini.lan folders until the Mac's Claude app offers them to
+  cloud sessions; Xcode builds/device installs must run on the Mac.
+
+## 2026-12-15 — Android (Kotlin/Compose) build
+- Android SDK is installable in the cloud container only once `dl.google.com` is allowed on the environment; it lives at `/opt/android-sdk` (platforms;android-35, build-tools;35.0.0). Gradle 8.14 + JDK 21 are preinstalled.
+- Maven Central rate-limits bursty Gradle resolution (HTTP 429). Retry with `--max-workers=2` and ~45 s backoff; the cache keeps what already downloaded.
+- `LazyListScope.items(list)` needs `import androidx.compose.foundation.lazy.items`; without it the `items(count: Int)` overload is picked and errors look like type mismatches on every row.
+- `Modifier.composed` needs `import androidx.compose.ui.composed`. Material3 `TopAppBar` needs `@OptIn(ExperimentalMaterial3Api::class)`.
+- `BuildConfig` is off by default in AGP 8: enable `buildFeatures { buildConfig = true }`.
+- `LoadPhase.Failed` carries the message as a sealed-class field; there is no separate `error` on state.
+- Xcode 26.3 compiled the iOS project with two real errors: `chart.map(Color.init(hex:))` cannot resolve a custom `Color` extension initializer as a function reference (use a closure), and a tuple-heavy `Dictionary(grouping:).map{...}.sorted.suffix` chain exceeds the type checker's budget (use a named struct and a loop).
+- On the Mac via Remote Control, run one command per response: parallel Bash calls to the attached machine get no classifier verdict. `xcodebuild -destination id=<coredevice UUID>` is not accepted; build with `generic/platform=iOS` and install with `xcrun devicectl device install app --device <coredevice UUID> <path>.app`.
+- Team ID for automatic signing is readable from Xcode prefs: `defaults read com.apple.dt.Xcode | grep teamID`.
+
+## 2026-12-15 — Mobile sign-in against the VITROS Convex deployment
+- The production Convex deployment is `https://youthful-cat-318.convex.cloud` (public `VITE_CONVEX_URL`; recorded in issue #52). It is not in the repo, in Vercel env vars (injected by `npx convex deploy` at build), or on the dead production web host (all production Vercel deploys fail in `scripts/sync-convex-runtime.mjs` before Convex deploy). Mobile clients now pre-fill it.
+- `auth:signIn` with `{provider:"vitros-role", params:{role,secret|initials}}` via `POST /api/action` returns `{tokens:{token,refreshToken}}`; the token works as `Authorization: Bearer` for `auth:currentUser`. Verified from the Mac with curl.
+- Convex production masks uncaught errors as `[Request ID: …] Server Error`, so clients must translate sign-in failures themselves; superuser attempts are limited to 6 per hour (`convex/roleSignInLimiter.ts`), and failed probes hold a slot for the hour.
+- Mobile deployment URLs must be probed (`auth:currentUser` query) before saving; a stored non-`.convex.cloud` host is cleared on launch so the user lands back on setup.
+
+## 2026-12-16 — REM Command Center iOS shell
+- `ios/RemCommandCenter` embeds the production web build (`dist/`) in `Web.bundle` and serves it over the private `rem://app/` scheme from a WKWebView. A `.bundle` folder inside a synchronized Xcode group is copied whole, so asset paths survive; plain folders would be flattened.
+- The web build cannot be produced in the cloud container: `xlsx` comes from `cdn.sheetjs.com`, which the proxy blocks.
+- On the Mac, never `npm ci` on `/Volumes/PRFT`: the external drive takes ~2 minutes per package. Export the reviewed commit with `git archive <sha> | tar -x -C /tmp/remweb`, install and build there (9 s), then copy `dist/.` into `Web.bundle`.
+- `devicectl` installs fail with "unable to locate a device" when the iPhone is locked or off the Mac's network; `xcrun devicectl list devices` shows it as `unavailable`.
+- TestFlight: the existing App Store Connect app is bundle ID `com.vitros.inventory.dashboard`, version 1.0 (Apple ID 6835668417). Archive in Release with `DEVELOPMENT_TEAM=UBZAJM5QTJ`, then `xcodebuild -exportArchive` with an options plist of `method=app-store-connect`, `destination=upload`, `manageAppVersionAndBuildNumber=true`; "Error Downloading App Information" means the bundle ID has no App Store Connect record. Apple warns that from April 2027 uploads need the iOS 27 SDK (Xcode 27).

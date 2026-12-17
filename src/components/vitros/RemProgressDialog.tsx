@@ -13,6 +13,9 @@ const stamp = (s:string|null) => s ? new Date(s).toLocaleString() : 'No progress
 export function RemProgressDialog({kind,recordId,title,initialNoteStage,onClose,onSaved}:{kind:RemKind;recordId:string;title?:string;initialNoteStage?:string;onClose:()=>void;onSaved?:()=>void}) {
   const getDetail=useAction(api.remProgressActions.getDetail);
   const update=useAction(api.remProgressActions.updateProgress);
+  const correct=useAction(api.remProgressActions.correctSerial);
+  const [serialDraft,setSerialDraft]=useState<string|null>(null);const [serialReason,setSerialReason]=useState('');
+  const [serialPending,setSerialPending]=useState<Parameters<typeof correct>[0]|null>(null);
   const [detail,setDetail]=useState<Detail|null>(null);
   const [progress,setProgress]=useState<Record<string,number|null>>({});
   const [stage,setStage]=useState('');const [notes,setNotes]=useState('');const [engineerId,setEngineerId]=useState('');
@@ -41,6 +44,20 @@ export function RemProgressDialog({kind,recordId,title,initialNoteStage,onClose,
     } catch(e){if(alive.current)setError(e instanceof Error?e.message:'Save failed. Retry the same update.');}
     finally {saving.current=false;if(alive.current)setBusy(false);}
   };
+  const saveSerial=async()=>{
+    if(!detail||saving.current||!engineerId||serialDraft===null)return;
+    saving.current=true;setBusy(true);setError('');setMessage('');
+    try {
+      const command=serialPending??{kind,recordId,expectedRevision:detail.record.revision,serialNumber:serialDraft,reason:serialReason,engineerId,correlationId:`rem-serial:${crypto.randomUUID()}`};
+      setSerialPending(command);
+      const receipt=await correct(command);
+      if(!alive.current)return;
+      setSerialPending(null);setSerialDraft(null);setSerialReason('');
+      setMessage(`Serial corrected to ${receipt.record.serialNumber} by ${receipt.record.engineerName} · ${stamp(receipt.createdAt)}`);
+      await load();onSaved?.();
+    } catch(e){if(alive.current)setError(e instanceof Error?e.message:'Correction failed. Retry the same correction.');}
+    finally {saving.current=false;if(alive.current)setBusy(false);}
+  };
   const changed=detail && (stage!==detail.record.currentStage||notes!==detail.record.notes||JSON.stringify(progress)!==JSON.stringify(detail.record.progress));
   const canEdit=!!detail?.canWrite&&!busy&&!loading&&!pending;
   return <Dialog open onOpenChange={open=>{if(!open&&!busy)onClose();}}><DialogContent className="sm:max-w-3xl max-h-[90dvh] overflow-y-auto" style={{backgroundColor:theme.pageBg,color:theme.textPrimary}}>
@@ -49,6 +66,15 @@ export function RemProgressDialog({kind,recordId,title,initialNoteStage,onClose,
     {error&&<div role="alert" className="rounded-lg border border-red-500 p-3 text-sm">{error}<button className="block mt-2 underline" disabled={busy} onClick={()=>{setPending(null);void load();}}>Reload latest record and discard draft</button></div>}
     {message&&<p role="status" className="text-emerald-400">{message}</p>}
     {detail&&<>
+      {detail.canWrite&&(serialDraft===null
+        ?<button type="button" className="text-sm underline decoration-indigo-400 underline-offset-4 min-h-11" disabled={!canEdit} onClick={()=>{setSerialDraft(detail.record.serialNumber);setSerialReason('');}}>Correct serial number</button>
+        :<section aria-label="Correct serial number" className="rounded-xl border border-indigo-400 p-3 space-y-3">
+          <label className="block text-sm font-semibold">Corrected serial number<input aria-label="Corrected serial number" className="block w-full rounded-lg p-3 mt-1 font-mono uppercase" style={remInputStyle} value={serialDraft} maxLength={120} disabled={busy||!!serialPending} onChange={e=>setSerialDraft(e.target.value.toUpperCase())}/></label>
+          <label className="block text-sm font-semibold">Reason (required)<input aria-label="Reason for serial correction" className="block w-full rounded-lg p-3 mt-1" style={remInputStyle} value={serialReason} maxLength={500} placeholder="e.g. typo on intake form" disabled={busy||!!serialPending} onChange={e=>setSerialReason(e.target.value)}/></label>
+          <p className="text-xs text-slate-400">Choose the engineer below. Was {detail.record.serialNumber}; the change is recorded in history and the audit log.{kind==='analyzer'&&' VITROS serials are 8 digits starting with the model (e.g. 5600…).'} Fix the workbook too, or the next import treats the old serial as a separate unit.</p>
+          <div className="flex gap-2"><button type="button" className="rounded-lg px-4 py-3 bg-indigo-600 text-white font-semibold disabled:opacity-40" disabled={busy||!engineerId||!serialReason.trim()||!serialDraft.trim()||(serialDraft.trim()===detail.record.serialNumber&&!serialPending)} onClick={()=>void saveSerial()}>{busy?'Saving…':serialPending?'Retry same correction':'Save serial'}</button>
+          <button type="button" className="rounded-lg px-4 py-3 border border-slate-600" disabled={busy} onClick={()=>{setSerialDraft(null);setSerialPending(null);}}>Cancel</button></div>
+        </section>)}
       <p className="text-sm text-slate-400">{detail.record.itemType} · Revision {detail.record.revision}<br/>{detail.record.engineerName??'Imported record'} · {stamp(detail.record.updatedAt)}</p>
       <fieldset disabled={!canEdit} className="space-y-4 disabled:opacity-70">
         <label className="block text-sm font-semibold">Engineer (required)<select aria-label="Engineer" required className="block w-full rounded-lg p-3 mt-1" style={remInputStyle} value={engineerId} onChange={e=>setEngineerId(e.target.value)}><option value="">Select engineer…</option>{detail.engineers.map(e=><option key={e.id} value={e.id}>{e.name} ({e.initials})</option>)}</select></label>

@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   behavioral-and-database:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
       postgres:
@@ -160,7 +160,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f database/tests/employee_reconciliation.sql
 
   rem-operational-database:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
       postgres:
@@ -208,7 +208,7 @@ jobs:
 
 
   dhr-document-database:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
       postgres:

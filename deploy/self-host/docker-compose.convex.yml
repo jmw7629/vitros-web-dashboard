@@ -1,0 +1,40 @@
+# Self-hosted Convex backend + dashboard (open source, free).
+# Stores its data in the same company PostgreSQL server, database "convex_self_hosted".
+# Start: docker compose -f docker-compose.convex.yml --env-file convex.env up -d
+services:
+  backend:
+    image: ghcr.io/get-convex/convex-backend:latest
+    restart: unless-stopped
+    stop_grace_period: 10s
+    stop_signal: SIGINT
+    ports:
+      - "3210:3210"   # API (VITE_CONVEX_URL)
+      - "3211:3211"   # HTTP actions (email webhook, auth callbacks)
+    volumes:
+      - convex-data:/convex/data   # uploaded files (scans, workbooks)
+    environment:
+      - INSTANCE_NAME=${INSTANCE_NAME:-vitros}
+      - INSTANCE_SECRET=${INSTANCE_SECRET:?set INSTANCE_SECRET in convex.env}
+      - CONVEX_CLOUD_ORIGIN=${CONVEX_CLOUD_ORIGIN:?}
+      - CONVEX_SITE_ORIGIN=${CONVEX_SITE_ORIGIN:?}
+      - POSTGRES_URL=${POSTGRES_URL:?}
+      - DO_NOT_REQUIRE_SSL=${DO_NOT_REQUIRE_SSL:-}
+      - DISABLE_BEACON=true
+    healthcheck:
+      test: curl -f http://localhost:3210/version
+      interval: 5s
+      start_period: 10s
+
+  dashboard:
+    image: ghcr.io/get-convex/convex-dashboard:latest
+    restart: unless-stopped
+    ports:
+      - "6791:6791"   # admin dashboard - keep on the internal network only
+    environment:
+      - NEXT_PUBLIC_DEPLOYMENT_URL=${CONVEX_CLOUD_ORIGIN}
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  convex-data:

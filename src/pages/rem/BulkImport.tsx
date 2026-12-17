@@ -1,6 +1,8 @@
-import { useAction } from "convex/react";
+import { useAction, useMutation, useQuery } from "convex/react";
 import { CheckCircle2, FileSpreadsheet, RefreshCw, Upload, XCircle } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import type { Id } from "../../../convex/_generated/dataModel";
 import * as XLSX from "xlsx";
 import { api } from "../../../convex/_generated/api";
 import { WebCard, theme } from "../../components/vitros/SharedComponents";
@@ -65,6 +67,12 @@ export function BulkImport() {
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
   const [message, setMessage] = useState<{ type: "ok" | "error"; text: string } | null>(null);
+  // A production workbook that arrived by email (prod@) opens here for the same preview and apply.
+  const [searchParams] = useSearchParams();
+  const intakeId = searchParams.get("intake") as Id<"emailIntakeDocuments"> | null;
+  const intakeDoc = useQuery(api.emailIntake.get, intakeId ? { id: intakeId } : "skip");
+  const markProductionApplied = useMutation(api.emailIntake.markProductionApplied);
+  const loadedIntake = useRef<string | null>(null);
 
   const handleFile = async (file: File) => {
     setBusy(true);
@@ -104,6 +112,20 @@ export function BulkImport() {
     }
   };
 
+  useEffect(() => {
+    if (!intakeDoc || intakeDoc.kind !== "prod" || !intakeDoc.fileUrl || loadedIntake.current === intakeDoc._id) return;
+    loadedIntake.current = intakeDoc._id;
+    void (async () => {
+      try {
+        const res = await fetch(intakeDoc.fileUrl as string);
+        if (!res.ok) throw new Error(`Could not download the emailed workbook (${res.status})`);
+        await handleFile(new File([await res.blob()], intakeDoc.filename, { type: intakeDoc.contentType }));
+      } catch (error) {
+        setMessage({ type: "error", text: error instanceof Error ? error.message : "Could not open the emailed workbook" });
+      }
+    })();
+  }, [intakeDoc]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const applyPreview = async () => {
     if (!preview) return;
     setBusy(true);
@@ -138,6 +160,9 @@ export function BulkImport() {
       }
 
       await Promise.all([core.refresh(), planning.refresh()]);
+      if (intakeId && intakeDoc?.kind === "prod") {
+        await markProductionApplied({ id: intakeId, fileHash: preview.fileHash, summary: result.already_applied ? "already applied" : sectionSummary(result) });
+      }
       setMessage({
         type: "ok",
         text: result.already_applied
@@ -182,6 +207,7 @@ export function BulkImport() {
         <p className="text-sm mt-0.5" style={{ color: theme.textSecondary }}>
           Import the recurring production workbook. Internal workbook structure is authoritative; the filename may change.
         </p>
+        {intakeDoc && <p className="text-xs mt-1" style={{ color: theme.textMuted }}>Emailed workbook: {intakeDoc.filename} from {intakeDoc.fromAddress || "unknown sender"}</p>}
       </div>
 
       <input

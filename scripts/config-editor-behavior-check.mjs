@@ -332,7 +332,7 @@ await test('Engineer custom menus respect visibility and order without changing 
   const load = loader(f, true); const contract = load('convex/configContract.ts'); const view = structuredClone(contract.getConfigDefault('engineer.view'));
   view.useCustomNavigation = true;
   view.inventoryMenu.forEach(row => { row.visible = row.path === '/dhr-scanner'; if (row.visible) row.label = 'Bench DHR'; });
-  view.remMenu.forEach(row => { row.visible = row.path === '/rem/kiosk'; if (row.visible) row.label = 'Bench REM'; });
+  view.remMenu.forEach(row => { row.visible = row.path === '/rem/kanban'; if (row.visible) row.label = 'Bench REM'; });
   view.reportsMenu.forEach(row => row.visible = false);
   f.published.push({ key: 'engineer.view', value: view, version: 1 });
   const { ConfigProvider } = load('src/components/ConfigProvider.tsx'); const { AppSidebar } = load('src/components/AppSidebar.tsx');
