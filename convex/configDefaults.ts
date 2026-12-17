@@ -57,10 +57,10 @@ export const NAV_DEFAULTS = {
     { label: "Morning Snapshot", icon: "🌅", path: "/rem/morning-snapshot", iconBg: "from-orange-500 to-orange-700", visible: true, order: 1 },
     { label: "REM Kanban", icon: "📋", path: "/rem/kanban", iconBg: "from-teal-400 to-teal-600", visible: true, order: 2 },
     { label: "REM Gantt", icon: "📊", path: "/rem/gantt", iconBg: "from-teal-500 to-teal-700", visible: true, order: 3 },
-    { label: "REM Kiosk", icon: "📷", path: "/rem/kiosk", iconBg: "from-indigo-500 to-indigo-700", visible: true, order: 4 },
-    { label: "VITROS", icon: "🔬", path: "/rem/analyzers", iconBg: "from-indigo-400 to-indigo-600", visible: true, order: 5 },
-    { label: "VISION", icon: "🔬", path: "/rem/vision", iconBg: "from-violet-500 to-violet-700", visible: true, order: 6 },
-    { label: "LVCC Tracker", icon: "💻", path: "/rem/lvcc", iconBg: "from-cyan-500 to-cyan-700", visible: true, order: 7 },
+    { label: "REM Kiosk", icon: "📷", path: "/rem/kiosk", iconBg: "from-indigo-500 to-indigo-700", visible: false, order: 4 },
+    { label: "VITROS", icon: "🔬", path: "/rem/analyzers", iconBg: "from-indigo-400 to-indigo-600", visible: false, order: 5 },
+    { label: "VISION", icon: "🔬", path: "/rem/vision", iconBg: "from-violet-500 to-violet-700", visible: false, order: 6 },
+    { label: "LVCC Tracker", icon: "💻", path: "/rem/lvcc", iconBg: "from-cyan-500 to-cyan-700", visible: false, order: 7 },
     { label: "Production Plan", icon: "📅", path: "/rem/production-plan", iconBg: "from-amber-500 to-amber-700", visible: true, order: 8 },
     { label: "Field Status", icon: "🌍", path: "/rem/field-status", iconBg: "from-emerald-500 to-emerald-700", visible: true, order: 9 },
     { label: "Staff & Training", icon: "👷", path: "/rem/staff", iconBg: "from-violet-500 to-violet-700", visible: true, order: 10 },
@@ -273,7 +273,7 @@ export const ENGINEER_VIEW_DEFAULT: EngineerViewConfig = {
     title: ({ skus: "Total Parts", health: "Health %", reorder: "Reorder Needed", today: "Today's Scans" } as Record<string, string>)[metric] ?? DASHBOARD_DEFAULTS.modules.find(row => row.config.metric === metric)!.title,
     visible: order < 7, order,
   })),
-  quickActions: ["/scan-kiosk", "/incoming-stock", "/transaction-search", "/reorder-stockout", "/dhr-scanner", "/stock-summary", "/cycle-count", "/rem/kiosk", "/rem/analyzers", "/rem/reports"].map((path, order) => ({
+  quickActions: ["/scan-kiosk", "/incoming-stock", "/transaction-search", "/reorder-stockout", "/dhr-scanner", "/stock-summary", "/cycle-count", "/rem/reports"].map((path, order) => ({
     ...[...NAV_DEFAULTS.inventoryItems, ...NAV_DEFAULTS.remItems].find(row => row.path === path)!,
     label: path === "/incoming-stock" ? "Incoming Stock" : [...NAV_DEFAULTS.inventoryItems, ...NAV_DEFAULTS.remItems].find(row => row.path === path)!.label,
     visible: order < 4, order,

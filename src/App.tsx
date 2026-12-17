@@ -26,10 +26,6 @@ import { RemDashboard } from "./pages/rem/RemDashboard";
 import { MorningSnapshot } from "./pages/rem/MorningSnapshot";
 import { KanbanBoard } from "./pages/rem/KanbanBoard";
 import { GanttTimeline } from "./pages/rem/GanttTimeline";
-import { EngineerKiosk } from "./pages/rem/EngineerKiosk";
-import { VisionTracker } from "./pages/rem/VisionTracker";
-import { Analyzers } from "./pages/rem/Analyzers";
-import { LvccTracker } from "./pages/rem/LvccTracker";
 import { ProductionPlan } from "./pages/rem/ProductionPlan";
 import { FieldStatus } from "./pages/rem/FieldStatus";
 import { StaffTraining } from "./pages/rem/StaffTraining";
@@ -46,7 +42,7 @@ import { Settings } from "./pages/Settings";
 import { EConnectivity } from "./pages/EConnectivity";
 import { useRole } from "./hooks/useRole";
 import { useConfig } from "./hooks/useConfig";
-import { getRoleDefaultRoute, isRouteAccessibleByRole, type RoleName } from "./lib/dashboardRoutes";
+import { getRoleDefaultRoute, isRouteAccessibleByRole, RETIRED_ROUTE_REDIRECTS, type RoleName } from "./lib/dashboardRoutes";
 import { Toaster } from "./components/ui/sonner";
 
 /**
@@ -165,14 +161,7 @@ function App() {
               <GanttTimeline />
             </RoleGuard>
           } />
-          <Route path="/rem/kiosk" element={
-            <RoleGuard route="/rem/kiosk" role={typedRole} fallback={roleDefaultRoute}>
-              <EngineerKiosk />
-            </RoleGuard>
-          } />
-          <Route path="/rem/analyzers" element={<Analyzers />} />
-          <Route path="/rem/vision" element={<VisionTracker />} />
-          <Route path="/rem/lvcc" element={<LvccTracker />} />
+          {Object.entries(RETIRED_ROUTE_REDIRECTS).map(([from, to]) => <Route key={from} path={from} element={<Navigate to={to} replace />} />)}
           <Route path="/rem/production-plan" element={<ProductionPlan />} />
           <Route path="/rem/field-status" element={<FieldStatus />} />
           <Route path="/rem/staff" element={
