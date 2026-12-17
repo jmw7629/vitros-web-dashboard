@@ -22,3 +22,6 @@ __pycache__/
 # REM Command Center iOS shell: web build copied in by ios/RemCommandCenter/build.sh
 ios/RemCommandCenter/RemCommandCenter/Web.bundle/*
 !ios/RemCommandCenter/RemCommandCenter/Web.bundle/.gitkeep
+deploy/self-host/convex.env
+deploy/self-host/*.dump
+deploy/self-host/*.zip
