@@ -17,7 +17,7 @@ async function request(resource:string, body?:unknown) {
   const response=await fetch(`${url.replace(/\/$/,'')}/rest/v1/${resource}`,{method:body===undefined?'GET':'POST',headers:{apikey:key,Authorization:`Bearer ${key}`,'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});
   if(!response.ok) {
     const raw=await response.text();
-    const safe=['revision conflict','idempotency conflict','Choose an active engineer','already exists','Complete requires','Invalid REM stage','REM record not found','Note already acknowledged','Task note not found','Invalid task note'];
+    const safe=['revision conflict','idempotency conflict','Choose an active engineer','already exists','Complete requires','Invalid REM stage','REM record not found','Note already acknowledged','Task note not found','Invalid task note','Serial already exists','Serial is unchanged','Invalid serial correction'];
     const match=safe.find(s=>raw.includes(s));
     throw new ConvexError(match ? `REM ${match}. Reload the record if needed.` : `REM progress request failed (${response.status})`);
   }
@@ -75,6 +75,19 @@ export const createAnalyzer=action({
       || args.productionOrder!==null && (!Number.isSafeInteger(args.productionOrder)||args.productionOrder<0||args.productionOrder>1_000_000)
       || args.notes.length>4000 || !/^[A-Za-z0-9:._-]{1,180}$/.test(args.correlationId)) throw new ConvexError('Invalid analyzer registration');
     const result=await request('rpc/create_rem_analyzer_record',{p_family:args.family,p_serial:serial,p_type:args.analyzerType,p_production_order:args.productionOrder,p_engineer_id:args.engineerId,p_notes:args.notes,p_actor:actor,p_correlation_id:args.correlationId});
+    await publishRealtimePulse(ctx);return result;
+  }
+});
+
+export const correctSerial=action({
+  args:{kind,recordId:v.string(),expectedRevision:v.number(),serialNumber:v.string(),reason:v.string(),engineerId:v.string(),correlationId:v.string()},returns:receipt,
+  handler:async(ctx,args)=>{
+    const actor=await requireCapability(ctx,'rem.write'); uuid(args.recordId); uuid(args.engineerId);
+    const serial=args.serialNumber.trim().toUpperCase();
+    if(!Number.isSafeInteger(args.expectedRevision)||args.expectedRevision<0
+      || !/^[A-Z0-9][A-Z0-9._/ -]{0,119}$/.test(serial) || !args.reason.trim() || args.reason.length>500
+      || !/^[A-Za-z0-9:._-]{1,180}$/.test(args.correlationId)) throw new ConvexError('Invalid serial correction');
+    const result=await request('rpc/correct_rem_serial',{p_kind:args.kind,p_record_id:args.recordId,p_expected_revision:args.expectedRevision,p_serial:serial,p_reason:args.reason.trim(),p_engineer_id:args.engineerId,p_actor:actor,p_correlation_id:args.correlationId});
     await publishRealtimePulse(ctx);return result;
   }
 });
