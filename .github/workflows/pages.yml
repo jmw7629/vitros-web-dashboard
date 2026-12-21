@@ -1,0 +1,65 @@
+name: Deploy dashboard to GitHub Pages
+
+# Free hosting for the static web dashboard at https://rem.prfktagent.com.
+# Only browser-public build settings are used here; no secrets are read.
+# Convex functions are deployed separately and are never deployed by this workflow.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build
+        run: npm run build
+        env:
+          # Public Convex URL (also in mobile clients). Override with a repo variable if it changes.
+          VITE_CONVEX_URL: ${{ vars.VITE_CONVEX_URL || 'https://youthful-cat-318.convex.cloud' }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+      - name: Verify install metadata and service-worker policy
+        run: |
+          node scripts/pwa-shell-check.mjs
+          node scripts/pwa-shell-check.mjs dist
+      - name: Secret pattern check
+        run: node scripts/check-secrets.mjs
+      - name: Prepare Pages output
+        run: |
+          # GitHub Pages has no SPA rewrites: serve the app for unknown paths so
+          # deep links such as /rem/kanban open the dashboard.
+          cp dist/index.html dist/404.html
+          echo "rem.prfktagent.com" > dist/CNAME
+          touch dist/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
