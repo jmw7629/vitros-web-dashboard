@@ -9,7 +9,10 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import { ConvexDataProvider } from "./hooks/useConvexData";
 import { RealtimeRefreshBridge } from "./components/RealtimeRefreshBridge";
 import { ConfigProvider } from "./components/ConfigProvider";
+import { registerServiceWorker } from "./lib/pwa";
 import "./index.css";
+
+registerServiceWorker();
 
 const convexUrl = import.meta.env.VITE_CONVEX_URL;
 const convex = convexUrl ? new ConvexReactClient(convexUrl) : null;

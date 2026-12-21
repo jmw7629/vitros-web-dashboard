@@ -40,12 +40,21 @@ for (const [name, value] of values) {
     encoding: "utf8",
     env,
     shell: false,
-    stdio: ["pipe", "ignore", "ignore"],
+    stdio: ["pipe", "ignore", "pipe"],
   });
 
   if (result.error || result.status !== 0) {
     const status = result.status ?? "spawn-error";
     console.error(`CONVEX_RUNTIME_ENV_SYNC=FAIL variable=${name} status=${status}`);
+    // The value travels over stdin, so the CLI's stderr never contains it. Surface the
+    // reason (for example an invalid or rotated CONVEX_DEPLOY_KEY) so failed builds are diagnosable.
+    const reason = String(result.stderr ?? result.error?.message ?? "")
+      .replaceAll(value, "[redacted]")
+      .trim()
+      .split("\n")
+      .slice(-8)
+      .join("\n");
+    if (reason) console.error(`CONVEX_RUNTIME_ENV_SYNC_REASON:\n${reason}`);
     process.exit(1);
   }
 }
