@@ -387,7 +387,7 @@ In preview deployments, a prominent "Continue as Test User" button appears on lo
 
 Two env vars gate this, and both are set automatically by `init_app_project`:
 
-- **`VITE_IS_PREVIEW`** (Vercel build env): controls whether the button is rendered in the frontend.
+- **`VITE_IS_PREVIEW`** (build-time env): controls whether the button is rendered in the frontend.
   - Preview build: `true` → button visible. Production build: `false` → button hidden.
 - **`VIKTOR_SPACES_IS_PREVIEW`** (Convex deployment env): controls whether the `@test.local` credentials provider is registered server-side in `convex/auth.ts`.
   - Dev deployment: `true` → provider registered. Prod deployment: `false` (or unset) → provider omitted; calling `signIn("test", ...)` against prod returns "Provider not configured".

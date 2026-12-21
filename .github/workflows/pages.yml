@@ -1,8 +1,10 @@
 name: Deploy dashboard to GitHub Pages
 
 # Free hosting for the static web dashboard at https://rem.prfktagent.com.
-# Only browser-public build settings are used here; no secrets are read.
-# Convex functions are deployed separately and are never deployed by this workflow.
+# GitHub Pages serves the gh-pages branch; this workflow replaces that branch's
+# contents with a fresh build as an ordinary commit (no history rewrite).
+# Only browser-public build settings are used; no secrets are read, and Convex
+# functions are never deployed from here (see convex-deploy.yml).
 
 on:
   push:
@@ -10,16 +12,14 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  build:
+  publish:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +32,8 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          # Public Convex URL (also in mobile clients). Override with a repo variable if it changes.
+          # Browser-public values only. Override with repository variables when the
+          # backend moves (for example to the self-hosted Convex URL).
           VITE_CONVEX_URL: ${{ vars.VITE_CONVEX_URL || 'https://youthful-cat-318.convex.cloud' }}
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
@@ -42,6 +43,18 @@ jobs:
           node scripts/pwa-shell-check.mjs dist
       - name: Secret pattern check
         run: node scripts/check-secrets.mjs
+      - name: Refuse to publish secret-shaped strings
+        run: |
+          if grep -rEq '(^|[^A-Za-z0-9_])sk-(proj-|svcacct-|admin-)?[A-Za-z0-9_-]{32,}|sb_secret_' dist; then
+            echo "::error::Built bundle contains a secret-shaped value; refusing to publish."
+            exit 1
+          fi
+          for token in $(grep -rhoE 'eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}' dist | sort -u); do
+            if echo "$token" | cut -d. -f2 | base64 -d 2>/dev/null | grep -q '"role":"service_role"'; then
+              echo "::error::Built bundle contains a Supabase service_role token; refusing to publish."
+              exit 1
+            fi
+          done
       - name: Prepare Pages output
         run: |
           # GitHub Pages has no SPA rewrites: serve the app for unknown paths so
@@ -49,17 +62,21 @@ jobs:
           cp dist/index.html dist/404.html
           echo "rem.prfktagent.com" > dist/CNAME
           touch dist/.nojekyll
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/checkout@v4
         with:
-          path: dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          ref: gh-pages
+          path: site
+      - name: Publish to gh-pages
+        run: |
+          cd site
+          git rm -rq --ignore-unmatch .
+          cp -R ../dist/. .
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Site unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Deploy dashboard from ${GITHUB_SHA}"
+          git push origin HEAD:gh-pages

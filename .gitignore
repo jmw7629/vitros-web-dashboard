@@ -3,7 +3,6 @@ dist
 .env
 .env.local
 .env.*.local
-.vercel
 tmp/
 __pycache__/
 *.pyc
