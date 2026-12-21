@@ -50,3 +50,9 @@
 - The bridge verifier's exact-head deploy evidence is now the green `Completion Regression` workflow run (build + browser acceptance), replacing the Vercel preview status.
 - Convex functions deploy from `.github/workflows/convex-deploy.yml`: self-hosted (`CONVEX_SELF_HOSTED_URL` + `CONVEX_SELF_HOSTED_ADMIN_KEY`) or Cloud (`CONVEX_DEPLOY_KEY`); skips cleanly when neither secret exists.
 - `browser-safe-read-staging-smoke.mjs` needs the live VITROS Supabase host and fails in cloud sessions on any head; it is not a regression signal here.
+
+## 2026-12-21 — QuidelOrtho hosting decision
+- QuidelOrtho has both Microsoft SQL Server and Linux VMs. The app keeps PostgreSQL (self-hosted Supabase) and self-hosted Convex on a company Linux VM; SQL Server/Power BI read it through the read-only `reporting` schema (`deploy/self-host/sql-server-reporting.sql`). Never port the ledger to SQL Server.
+- Reporting views are owned by the table owner, so they read through RLS; the `vitros_reporting` login is denied base tables and writes. Verified on a disposable local PostgreSQL 16 (run it under `/var/lib/postgresql`; the postgres user cannot traverse the scratchpad).
+- GitHub-hosted runners cannot reach an internal company VM: deploy with the §11 routine or a self-hosted runner on the VM.
+- Cross-session messages to the parent need the owner's trust confirmation (`confirm_repository_trust`); once given, the session is bound to trusted devices permanently.

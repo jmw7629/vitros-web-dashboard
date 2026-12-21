@@ -12,16 +12,18 @@ a Vercel, Convex Cloud, Supabase Cloud, Resend or Apple subscription.
 
 | Piece | Today (paid cloud) | On the company server (free) |
 |---|---|---|
-| Web app (React build) | Vercel | Static files served by nginx or IIS |
+| Web app (React build) | GitHub Pages (interim; Vercel is retired) | Static files served by nginx |
 | App logic, logins, file storage | Convex Cloud | **Self-hosted Convex** (Docker) |
 | Inventory / REM database | Supabase Cloud (PostgreSQL) | **Self-hosted Supabase** (Docker, PostgreSQL) |
 | Phone apps | TestFlight / APK | Installable web app (PWA) — see §8 |
 
-**Important — "SQL server":** the database is **PostgreSQL**. If the work server is
-*Microsoft SQL Server*, the app cannot use it as-is (the inventory ledger, stage
-rules and audit functions are written in PostgreSQL). PostgreSQL is free and can be
-installed on the same machine. Ask IT for a **Linux VM (Ubuntu 24.04, 4 CPU, 8 GB RAM,
-100 GB disk)** — this is the simplest supported path.
+**Decision — PostgreSQL on a Linux VM, plus a read-only link to SQL Server:**
+QuidelOrtho has both Microsoft SQL Server and Linux VMs. The app keeps its own
+**PostgreSQL** database on the VM, because the inventory ledger, stage rules and audit
+functions are written in PostgreSQL and SQL Server cannot run them as-is. Company
+reporting in SQL Server, Power BI or Excel reads the app's data through the read-only
+`reporting` schema (§12), so no data is copied by hand and SQL Server never writes to
+the ledger. Ask IT for a **Linux VM (Ubuntu 24.04, 4 CPU, 8 GB RAM, 100 GB disk)**.
 
 Do **not** use Docker Desktop on Windows: it requires a paid licence at companies over
 250 employees. Docker Engine on Linux is free.
@@ -29,6 +31,8 @@ Do **not** use Docker Desktop on Windows: it requires a paid licence at companie
 ---
 
 ## 2. What to ask IT for (one ticket)
+
+A ready-to-forward version is in [`QUIDELORTHO_IT_REQUEST.md`](QUIDELORTHO_IT_REQUEST.md).
 
 1. Linux VM as above, with Docker Engine + Docker Compose plugin installed.
 2. Three internal DNS names + TLS certificates pointing at the VM, e.g.
@@ -159,6 +163,14 @@ sudo nginx -t && sudo systemctl reload nginx
 Open `https://vitros.<company domain>`, sign in, and check: Stock Summary totals,
 REM Kanban, a test receive/issue on a test part, Audit log entry created.
 
+The nginx config carries the browser security headers; CI checks them
+(`scripts/browser-response-headers-security-check.mjs`), so keep every `add_header`
+line when you edit hostnames or certificate paths.
+
+Once this is live, retire the interim public site: delete the `gh-pages` branch or
+turn off GitHub Pages, remove `.github/workflows/pages.yml`, and remove the
+`rem.prfktagent.com` DNS record.
+
 ---
 
 ## 8. Phones: free and transferable
@@ -198,8 +210,8 @@ REM Kanban, a test receive/issue on a test part, Audit log entry created.
    §6–§7 after each merge, or they give you a named copy they can rotate
    (`generate_admin_key.sh` again invalidates nothing; to revoke, change
    `INSTANCE_SECRET` and restart, then re-issue keys).
-4. **Cancel the old services** only after a week of parallel running: Vercel,
-   Convex Cloud, Supabase Cloud, Resend, Netlify, and revoke your App Store Connect
+4. **Cancel the old services** only after a week of parallel running: the GitHub
+   Pages site, Convex Cloud, Supabase Cloud, Resend, Netlify, and revoke your App Store Connect
    API keys.
 5. **Records:** the inventory ledger and audit_log move with the database dump, so
    the full history (actor, time, before/after) is preserved.
@@ -216,3 +228,41 @@ npx convex deploy              # backend (with the two CONVEX_SELF_HOSTED_* vars
 npm run build && sudo cp -r dist /srv/vitros/   # web app
 ```
 Phones using the installed web app pick up the new version on next open.
+
+**Automatic deploys from GitHub:** GitHub's cloud runners cannot reach a server inside
+the company network, so `.github/workflows/convex-deploy.yml` cannot deploy to the VM
+from GitHub-hosted runners. Either run the routine above after each merge, or ask IT to
+register a GitHub self-hosted runner on the VM (free) and set the repository secrets
+`CONVEX_SELF_HOSTED_URL` and `CONVEX_SELF_HOSTED_ADMIN_KEY` with
+`runs-on: self-hosted` in that workflow.
+
+---
+
+## 12. Microsoft SQL Server reporting link (read-only)
+
+The app's data stays in PostgreSQL; SQL Server reads it live.
+
+1. **On the VM (once):** create the reporting schema and login, then set its password
+   interactively (it is never stored in a file):
+   ```bash
+   psql "$POSTGRES_ADMIN_URL" -f deploy/self-host/sql-server-reporting.sql
+   psql "$POSTGRES_ADMIN_URL" -c '\password vitros_reporting'
+   ```
+   This creates one view per reporting table in schema `reporting` (stock, audit_log,
+   REM tables, cycle counts, kits) and a login that can only read those views:
+   no base tables, no writes, read-only sessions, 60-second query limit. Re-running
+   it refreshes the views after a schema change. Check row counts against the app;
+   if a table uses `FORCE ROW LEVEL SECURITY`, its view returns only what the owner
+   may see.
+2. **Allow the SQL Server host** to reach PostgreSQL on 5432 (firewall and a
+   `pg_hba.conf` line for that host only, with `scram-sha-256`).
+3. **On the SQL Server host:** install the free *psqlODBC* driver, create a system DSN
+   (`VITROS`, server = VM, database = postgres, user = `vitros_reporting`), then:
+   ```sql
+   EXEC sp_addlinkedserver @server = N'VITROS', @srvproduct = N'PostgreSQL',
+        @provider = N'MSDASQL', @datasrc = N'VITROS';
+   EXEC sp_addlinkedsrvlogin @rmtsrvname = N'VITROS', @useself = 'FALSE',
+        @rmtuser = N'vitros_reporting', @rmtpassword = N'<from the vault>';
+   SELECT * FROM OPENQUERY(VITROS, 'select * from reporting.rem_analyzers');
+   ```
+   Power BI and Excel can use the same DSN or the built-in PostgreSQL connector.
