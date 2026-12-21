@@ -38,7 +38,7 @@
 ## 2026-12-21 — Free hosting and home-screen install
 - Hosting is GitHub Pages (repo is public, free) via `.github/workflows/pages.yml` at `rem.prfktagent.com`; Vercel was rejected for plan limits. `prfktagent.com` DNS is on Cloudflare: CNAME `rem` → `jmw7629.github.io`, DNS only (grey cloud) until GitHub issues the certificate.
 - GitHub Pages has no SPA rewrites or custom headers: copy `index.html` to `404.html` for deep links; security headers from `vercel.json` are not sent there.
-- Vercel production builds fail in `scripts/sync-convex-runtime.mjs` (`convex env set` exit 1, likely a stale `CONVEX_DEPLOY_KEY`); the script now prints the CLI's reason. Vercel previews sit behind Vercel Authentication except on custom domains.
+- Vercel production builds fail in `scripts/sync-convex-runtime.mjs` (`convex env set` exit 1, likely a stale `CONVEX_DEPLOY_KEY`). Do not surface the CLI's stderr to diagnose it: `scripts/runtime-env-sync-behavior.mjs` requires output to stay discarded so secrets never reach build logs. Vercel previews sit behind Vercel Authentication except on custom domains.
 - The service-worker ban in `scripts/pwa-shell-check.mjs` is replaced by an enforced cache policy: same-origin GET only, shell assets only, never Convex/Supabase. Change the check and the worker together.
 - Web install icons come from the iOS REM Command Center artwork (`ios/RemCommandCenter/.../AppIcon-1024.png`); maskable variants are scaled to 82% to keep "COMMAND CENTER" inside Android's safe zone.
 - The Supabase project reachable from the Supabase connector is "Brain Byte", not VITROS (`oykqiiydpwngasvzdthh`), so production data cannot be audited or written from cloud sessions through that connector.
