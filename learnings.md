@@ -56,3 +56,7 @@
 - Reporting views are owned by the table owner, so they read through RLS; the `vitros_reporting` login is denied base tables and writes. Verified on a disposable local PostgreSQL 16 (run it under `/var/lib/postgresql`; the postgres user cannot traverse the scratchpad).
 - GitHub-hosted runners cannot reach an internal company VM: deploy with the §11 routine or a self-hosted runner on the VM.
 - Cross-session messages to the parent need the owner's trust confirmation (`confirm_repository_trust`); once given, the session is bound to trusted devices permanently.
+- User preference (2026-12-21): every instruction must be fully explicit: where it runs (Mac / VM / SQL Server host), every `cd`/`mkdir`, every value set with `export` before use. Applies to all docs and chat directions, including data migration.
+- Data migration: `pg_dump --no-owner` (keep privileges; `--no-privileges` would let Supabase's default grants reopen the least-privilege revokes). `pg_restore` reads a custom-format dump from stdin, so `docker compose exec -T db pg_restore ... < dump` works; verified that revokes and RLS survive.
+- Self-hosted Convex: database name comes from INSTANCE_NAME (dashes to underscores), so INSTANCE_NAME=convex-self-hosted for database convex_self_hosted. It joins Supabase's Docker network `vitros-db_default` and uses host `db`.
+- `npx convex env set NAME` reads the value from piped stdin; the handover's `setsecret` helper uses `read -rsp` so secrets never reach the screen or shell history.
