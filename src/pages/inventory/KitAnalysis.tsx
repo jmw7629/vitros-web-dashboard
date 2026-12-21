@@ -1,10 +1,14 @@
 import { getKitDemand } from "../../lib/kitDemand";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { useRole } from "../../hooks/useRole";
+import { KitBomImportDialog } from "../../components/vitros/KitBomImportDialog";
 import { useConvexData } from "../../hooks/useConvexData";
 import { WebCard, DashCard, StatusBadge, ProgressBar, theme } from "../../components/vitros/SharedComponents";
 
 export function KitAnalysis() {
   const data = useConvexData();
+  const { role } = useRole();
+  const [importOpen, setImportOpen] = useState(false);
 
   const kitData = useMemo(() => {
     return data.kits.map(kit => {
@@ -26,10 +30,14 @@ export function KitAnalysis() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h2 className="text-xl font-bold" style={{ color: theme.textPrimary }}>🧰 Kit Analysis</h2>
-        <p className="text-sm mt-0.5" style={{ color: theme.textSecondary }}>Kit readiness — all components must be in stock</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-bold" style={{ color: theme.textPrimary }}>🧰 Kit Analysis</h2>
+          <p className="text-sm mt-0.5" style={{ color: theme.textSecondary }}>Kit readiness — all components must be in stock</p>
+        </div>
+        {role === "superuser" && <button type="button" onClick={() => setImportOpen(true)} className="min-h-11 px-3 rounded-lg text-sm font-semibold text-white" style={{ backgroundColor: "#6366f1" }}>Update kits from BOM</button>}
       </div>
+      {importOpen && <KitBomImportDialog kits={data.kits} onDone={() => data.refresh()} onClose={() => setImportOpen(false)} />}
 
       <div className="grid grid-cols-3 gap-3">
         <DashCard label="TOTAL KITS" value={kitData.length} icon="📦" color="#6366f1" />

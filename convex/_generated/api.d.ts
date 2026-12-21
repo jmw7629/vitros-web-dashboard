@@ -46,6 +46,7 @@ import type * as incomingStockPdfOcr from "../incomingStockPdfOcr.js";
 import type * as incomingStockReview from "../incomingStockReview.js";
 import type * as inventoryActions from "../inventoryActions.js";
 import type * as inventoryReportActions from "../inventoryReportActions.js";
+import type * as kitActions from "../kitActions.js";
 import type * as kits from "../kits.js";
 import type * as partMasterActions from "../partMasterActions.js";
 import type * as parts from "../parts.js";
@@ -122,6 +123,7 @@ declare const fullApi: ApiFromModules<{
   incomingStockReview: typeof incomingStockReview;
   inventoryActions: typeof inventoryActions;
   inventoryReportActions: typeof inventoryReportActions;
+  kitActions: typeof kitActions;
   kits: typeof kits;
   partMasterActions: typeof partMasterActions;
   parts: typeof parts;

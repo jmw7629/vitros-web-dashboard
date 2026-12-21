@@ -170,3 +170,66 @@ export function proposalUpdates(p: BomProposal): Record<string, unknown> {
   if (max < min) updates.max_qty = min;
   return updates;
 }
+
+/* ── Kits: "<model> Required" sheets ─────────────────────────────────────── */
+
+export type KitSheetLine = { partNumber: string; description: string; qtyRequired: number; module: string; sourceLine: string };
+export type KitSheet = { sheet: string; model: string; lines: KitSheetLine[]; warnings: string[] };
+
+/**
+ * Each "3600 Required" / "5600 Required" / "7600 Required Parts" sheet lists
+ * sections (Wet Parts, Shared Parts, Dry Parts, Final Line Prep…), each with a
+ * "Part | Description | Quantity Required" header. A part may appear in more
+ * than one section; each section stays its own kit line so demand totals add up.
+ */
+export function parseKitSheets(buffer: ArrayBuffer): KitSheet[] {
+  const wb = XLSX.read(buffer, { type: "array" });
+  const out: KitSheet[] = [];
+  for (const name of wb.SheetNames) {
+    const model = /^(\d{4})\s+Required/i.exec(name.trim())?.[1];
+    if (!model) continue;
+    const rows = XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets[name], { header: 1, raw: true, defval: null });
+    const lines: KitSheetLine[] = []; const warnings: string[] = [];
+    let side = ""; let section = ""; let inTable = false;
+    rows.forEach((r, i) => {
+      const a = text(r[0]); const b = text(r[1]); const qtyRaw = r[2];
+      if (!a && !b) return;
+      if (/required parts(\s*\(continued\))?$/i.test(a)) { const s = a.replace(/\s*required parts(\s*\(continued\))?$/i, "").replace(/\s*side$/i, "").trim(); if (!/\(continued\)/i.test(a)) { side = s; section = ""; inTable = false; } return; }
+      if (/^part$/i.test(a) && /description/i.test(b)) { inTable = true; return; }
+      // Section headings ("Dry Parts") can sit inside a running table with no new header row.
+      if (a && !b && qtyRaw == null) { section = a; return; }
+      if (!inTable) return;
+      const partNumber = canonicalPart(r[0]);
+      const qty = num(qtyRaw);
+      if (!partNumber) return;
+      if (qty === null || !Number.isInteger(qty) || qty <= 0) { warnings.push(`${name} row ${i + 1} ${partNumber}: quantity "${text(qtyRaw)}" is not a positive whole number; line skipped.`); return; }
+      const module = (side && section && !section.toLowerCase().startsWith(side.toLowerCase()) ? `${side} · ${section}` : section || side) || "Kit";
+      lines.push({ partNumber, description: b, qtyRequired: qty, module, sourceLine: `${name}!A${i + 1}` });
+    });
+    out.push({ sheet: name, model, lines, warnings });
+  }
+  return out;
+}
+
+export type KitLineDiff = { partNumber: string; module: string; from: number | null; to: number | null; description: string };
+
+/** Compare a kit's current lines with a sheet, keyed by part + section. */
+export function diffKit(current: { partNumber: string; module?: string; qtyRequired: number; description: string }[], sheet: KitSheet): KitLineDiff[] {
+  const key = (p: string, m?: string) => `${canonicalPart(p)}|${(m ?? "").toLowerCase()}`;
+  const before = new Map<string, { qty: number; description: string; module: string }>();
+  for (const c of current) {
+    const k = key(c.partNumber, c.module);
+    const prev = before.get(k);
+    before.set(k, { qty: (prev?.qty ?? 0) + c.qtyRequired, description: c.description, module: c.module ?? "" });
+  }
+  const after = new Map(sheet.lines.map(l => [key(l.partNumber, l.module), l]));
+  const diffs: KitLineDiff[] = [];
+  for (const [k, l] of after) { const b = before.get(k); if (!b || b.qty !== l.qtyRequired) diffs.push({ partNumber: l.partNumber, module: l.module, from: b?.qty ?? null, to: l.qtyRequired, description: l.description }); }
+  for (const [k, b] of before) if (!after.has(k)) diffs.push({ partNumber: k.split("|")[0], module: b.module, from: b.qty, to: null, description: b.description });
+  return diffs;
+}
+
+export function nextKitRevision(revision: string): string {
+  const r = revision.trim() || "1";
+  return /^\d+$/.test(r) ? String(Number(r) + 1) : `${r}.1`;
+}
