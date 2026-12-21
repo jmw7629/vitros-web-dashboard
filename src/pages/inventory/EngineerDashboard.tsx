@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useConvexData } from "../../hooks/useConvexData";
 import { useConfig } from "../../hooks/useConfig";
 import { useNavigate } from "react-router-dom";
+import { isRetiredRoute } from "../../lib/dashboardRoutes";
 import { DashCard, theme } from "../../components/vitros/SharedComponents";
 import type { EngineerViewConfig } from "../../lib/configRegistry";
 import {
@@ -131,7 +132,7 @@ export function EngineerDashboard() {
     };
   }, [data.parts, data.transactions, data.kits]);
 
-  const quickActions = view.quickActions.filter(action => action.visible).sort((a, b) => a.order - b.order);
+  const quickActions = view.quickActions.filter(action => action.visible && !isRetiredRoute(action.path)).sort((a, b) => a.order - b.order);
 
   return (
     <div className="space-y-4">

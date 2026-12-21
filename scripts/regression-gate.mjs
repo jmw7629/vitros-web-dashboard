@@ -1,80 +1,71 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs";
-
-const vercel = JSON.parse(readFileSync("vercel.json", "utf8"));
-const build = String(vercel.buildCommand || "");
-const sync = readFileSync("scripts/sync-convex-runtime.mjs", "utf8");
+// Deployment secret-boundary gate.
+//
+// The web app is a static build (GitHub Pages or self-hosted nginx). Convex functions
+// deploy from their own workflow. This gate keeps those two paths separate and makes
+// sure no deployment path can place secrets in the browser bundle or in build logs.
+// It replaces the former Vercel build/env-sync gate (Vercel is retired).
+import { existsSync, readFileSync } from "node:fs";
 
 const failures = [];
 const requireInvariant = (ok, message) => {
   if (!ok) failures.push(message);
 };
+const read = (path) => (existsSync(path) ? readFileSync(path, "utf8") : "");
+// Workflow comments document the boundary; only executable YAML is checked.
+const readYaml = (path) => read(path).replace(/^\s*#.*$/gm, "").replace(/\s+#\s.*$/gm, "");
 
-requireInvariant(
-  build.includes('if [ "$VERCEL_ENV" = "production" ]') &&
-    build.includes("node scripts/sync-convex-runtime.mjs") &&
-    build.includes("npx convex deploy") &&
-    build.includes("else npm run build; fi"),
-  "Vercel build path must sync/deploy Convex only in production",
-);
-
-for (const required of [
-  "SUPABASE_URL",
-  "SUPABASE_SERVICE_ROLE_KEY",
-]) {
-  requireInvariant(sync.includes(`\"${required}\"`), `sync allowlist missing ${required}`);
-}
-requireInvariant(
-  !sync.includes('"VITROS_SUPERUSER_PASSWORD_HASH"'),
-  "Vercel builds must not overwrite Convex-managed auth secrets",
-);
-
-requireInvariant(!sync.includes('"OPENAI_API_KEY"'), "Vercel builds must not overwrite provider-specific runtime credentials");
-
-requireInvariant(sync.includes("spawnSync"), "sync must use a no-shell child process");
-requireInvariant(sync.includes("shell: false"), "child process must explicitly disable shell execution");
-requireInvariant(
-  sync.includes('["convex", "env", "set", "--prod", name]'),
-  "Convex env set must target production with the variable name in argv",
-);
-requireInvariant(sync.includes("input: value"), "secret values must be transferred via child stdin");
-requireInvariant(
-  sync.includes('stdio: ["pipe", "ignore", "ignore"]'),
-  "Convex child output must not be relayed into build logs",
-);
-requireInvariant(
-  sync.includes('if (env.VERCEL_ENV !== "production")'),
-  "sync script itself must fail closed outside production",
-);
-requireInvariant(sync.includes("if (!env.CONVEX_DEPLOY_KEY)"), "deploy key must be required in production");
-
-for (const forbidden of [
-  "execSync(",
-  "exec(",
-  "shell: true",
-  "--from-file",
-  "writeFileSync",
-  "mkdtemp",
-  "CONVEX_DEPLOY_KEY=",
-  "VITE_SUPABASE_SERVICE_ROLE_KEY",
-  "VITE_OPENAI_API_KEY",
-  "VITE_CONVEX_DEPLOY_KEY",
-]) {
-  requireInvariant(!sync.includes(forbidden), `forbidden sync pattern present: ${forbidden}`);
+// Vercel is retired: its build hook used to deploy Convex and copy secrets.
+for (const retired of ["vercel.json", "scripts/sync-convex-runtime.mjs", "scripts/vercel-convex-coupling-check.mjs"]) {
+  requireInvariant(!existsSync(retired), `${retired} is retired and must not return`);
 }
 
+// Static site publishing: browser-public values only, never Convex, never secrets.
+const pages = readYaml(".github/workflows/pages.yml");
+requireInvariant(pages.length > 0, "pages.yml is missing");
+requireInvariant(!/\$\{\{[^}]*\bsecrets\./.test(pages), "pages.yml must not read repository secrets");
+requireInvariant(!/convex\s+deploy|convex\s+env/.test(pages), "pages.yml must never deploy or configure Convex");
+const pageEnvNames = [...pages.matchAll(/^\s+([A-Z][A-Z0-9_]+):\s*\$\{\{/gm)].map((m) => m[1]);
+for (const name of pageEnvNames) {
+  requireInvariant(name.startsWith("VITE_"), `pages.yml build env ${name} is not a browser-public VITE_ value`);
+}
+for (const forbidden of ["SERVICE_ROLE", "DEPLOY_KEY", "ADMIN_KEY", "OPENAI", "ZEN_API_KEY", "PRIVATE_KEY", "JWKS"]) {
+  requireInvariant(!pages.includes(forbidden), `pages.yml must not reference ${forbidden}`);
+}
 requireInvariant(
-  !/console\.(?:log|error|warn)\([^\n]*(?:\bvalue\b|env\[[^\]]+\])/m.test(sync),
-  "sync logging must never include environment values",
+  pages.includes("Refuse to publish secret-shaped strings") && pages.includes('"role":"service_role"'),
+  "pages.yml must refuse to publish bundles containing secret-shaped strings",
 );
+requireInvariant(!/push\s+(-f|--force)/.test(pages), "pages.yml must publish without rewriting gh-pages history");
+
+// Convex deployment: secrets only as CLI environment, never echoed, never copied.
+const convexDeploy = readYaml(".github/workflows/convex-deploy.yml");
+requireInvariant(convexDeploy.length > 0, "convex-deploy.yml is missing");
+requireInvariant(!/\bVITE_/.test(convexDeploy), "convex-deploy.yml must not create browser variables");
+requireInvariant(!/convex\s+env\s+set/.test(convexDeploy), "convex-deploy.yml must not copy runtime secrets into Convex");
+requireInvariant(!/echo[^\n]*\$\{?(CONVEX_|secrets)/.test(convexDeploy), "convex-deploy.yml must not echo secrets");
+const secretRefs = [...convexDeploy.matchAll(/secrets\.([A-Z0-9_]+)/g)].map((m) => m[1]);
+for (const name of secretRefs) {
+  requireInvariant(
+    ["CONVEX_SELF_HOSTED_URL", "CONVEX_SELF_HOSTED_ADMIN_KEY", "CONVEX_DEPLOY_KEY"].includes(name),
+    `convex-deploy.yml reads unexpected secret ${name}`,
+  );
+}
+
+// Browser-side configuration never names server secrets.
+const viteConfig = read("vite.config.ts");
+for (const forbidden of ["VITE_SUPABASE_SERVICE_ROLE_KEY", "VITE_OPENAI_API_KEY", "VITE_CONVEX_DEPLOY_KEY", "SERVICE_ROLE_KEY"]) {
+  requireInvariant(!viteConfig.includes(forbidden), `vite.config.ts must not reference ${forbidden}`);
+}
+const envExample = read(".env.example");
+requireInvariant(!/^VITE_[A-Z_]*(SERVICE_ROLE|DEPLOY_KEY|ADMIN_KEY|OPENAI|SECRET)/m.test(envExample), ".env.example must not define secret VITE_ variables");
 
 if (failures.length > 0) {
-  for (const failure of failures) console.error(`CONVEX_RUNTIME_ENV_SYNC_STATIC=FAIL ${failure}`);
+  for (const failure of failures) console.error(`DEPLOYMENT_SECRET_BOUNDARY=FAIL ${failure}`);
   process.exit(1);
 }
 
-console.log("CONVEX_RUNTIME_ENV_SYNC_STATIC=PASS");
-console.log("PRODUCTION_ONLY=YES");
+console.log("DEPLOYMENT_SECRET_BOUNDARY=PASS");
+console.log("STATIC_SITE_SECRETS=NONE");
+console.log("CONVEX_DEPLOY_SEPARATE=YES");
 console.log("SECRET_VALUES_LOGGED=NO");
-console.log("RUNTIME_READINESS=REQUIRES_DEPLOYMENT_VERIFICATION");
-console.log("EXACT_HEAD_VERIFIER=EXTERNAL_EVIDENCE_REQUIRED");

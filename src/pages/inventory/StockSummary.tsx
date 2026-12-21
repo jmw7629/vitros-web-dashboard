@@ -2,6 +2,7 @@ import { useAction } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { normalizePartColumns, listDisplay, partSearchText, stockCsv, parseMetadataList } from "../../lib/partMetadata";
 import { kitPartQuantity } from "../../lib/kitDemand";
+import { BomImportDialog } from "../../components/vitros/BomImportDialog";
 import { useState, useMemo, useCallback } from "react";
 import { useConvexData } from "../../hooks/useConvexData";
 import { useRole } from "../../hooks/useRole";
@@ -99,6 +100,7 @@ export function StockSummary() {
   const [editForm, setEditForm] = useState({ partNumber: "", description: "", type: "", qoh: "", minQty: "", maxQty: "", onPlan: false, module: "", supportedModels: "", subassemblyCodes: "", systemSide: "Not mapped" });
   const [confirmDeletePart, setConfirmDeletePart] = useState<any>(null);
   const [addPartOpen, setAddPartOpen] = useState(false);
+  const [bomImportOpen, setBomImportOpen] = useState(false);
   const [addForm, setAddForm] = useState({ partNumber: "", description: "", type: defaultPartType, qoh: "", minQty: "", maxQty: "", onPlan: false });
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -374,6 +376,13 @@ export function StockSummary() {
               className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white"
               style={{ backgroundColor: "#3b82f6" }}>
               <Plus className="w-4 h-4" /> Add Part
+            </button>
+          )}
+          {isAdmin && (
+            <button onClick={() => setBomImportOpen(true)}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white"
+              style={{ backgroundColor: "#6366f1" }}>
+              <Download className="w-4 h-4 rotate-180" /> Import BOM
             </button>
           )}
           {/* Toggle: All Parts / Stocking Plan */}
@@ -788,6 +797,7 @@ export function StockSummary() {
       {/* ══════════════════════════════════════════════════════════════
           ADD PART MODAL
           ═════════════════════════════════════════════════════════════ */}
+      {bomImportOpen && <BomImportDialog parts={data.parts} defaultPartType={defaultPartType} createPart={data.createPart} onDone={() => data.refresh()} onClose={() => setBomImportOpen(false)} />}
       {addPartOpen && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 backdrop-blur-sm" onClick={() => setAddPartOpen(false)}>
           <div className="w-full max-w-md mx-4 rounded-2xl border shadow-2xl" style={{ backgroundColor: "#111827", borderColor: theme.cardBorder }}

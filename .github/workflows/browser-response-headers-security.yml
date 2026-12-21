@@ -3,14 +3,14 @@ name: Browser Response Headers Security
 on:
   pull_request:
     paths:
-      - "vercel.json"
+      - "deploy/self-host/nginx-vitros.conf"
       - "scripts/browser-response-headers-security-check.mjs"
       - ".github/workflows/browser-response-headers-security.yml"
   push:
     branches:
       - main
     paths:
-      - "vercel.json"
+      - "deploy/self-host/nginx-vitros.conf"
       - "scripts/browser-response-headers-security-check.mjs"
       - ".github/workflows/browser-response-headers-security.yml"
 

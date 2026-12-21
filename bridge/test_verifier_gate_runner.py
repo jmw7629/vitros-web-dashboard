@@ -58,85 +58,71 @@ class VerifierGateRunnerTests(unittest.TestCase):
     def _proc(self, payload):
         return types.SimpleNamespace(stdout=json.dumps(payload))
 
-    def test_requires_vercel_status_on_exact_commit(self):
+    def _run(self, run_id, sha, status="completed", conclusion="success", name="Completion Regression", url=None):
+        return {
+            "id": run_id,
+            "run_number": run_id,
+            "name": name,
+            "head_sha": sha,
+            "status": status,
+            "conclusion": conclusion,
+            "html_url": url or f"https://github.com/jmw7629/vitros-web-dashboard/actions/runs/{run_id}",
+        }
+
+    def test_requires_regression_run_on_exact_commit(self):
+        sha = "a" * 40
+        payload = {"workflow_runs": [self._run(1, "f" * 40), self._run(2, sha, name="CI")]}
         with mock.patch.object(vg, "_ORIGINAL_CI_EVIDENCE", return_value="CI"), mock.patch.object(
-            vg.vr, "run", return_value=self._proc({"statuses": []})
+            vg.vr, "run", return_value=self._proc(payload)
         ):
             with self.assertRaises(vg.vr.BridgeError) as ctx:
-                vg.exact_ci_and_vercel_evidence("jmw7629/vitros-web-dashboard", "a" * 40)
-        self.assertIn("Vercel preview status is missing", str(ctx.exception))
+                vg.exact_ci_and_regression_evidence("jmw7629/vitros-web-dashboard", sha)
+        self.assertIn("Completion Regression run is missing", str(ctx.exception))
 
-    def test_latest_vercel_status_must_be_success(self):
+    def test_latest_regression_run_must_be_green(self):
+        sha = "b" * 40
         payload = {
-            "statuses": [
-                {
-                    "id": 1,
-                    "context": "Vercel",
-                    "state": "success",
-                    "created_at": "2026-09-07T01:00:00Z",
-                    "updated_at": "2026-09-07T01:00:00Z",
-                    "target_url": "https://vercel.com/team/project/old",
-                },
-                {
-                    "id": 2,
-                    "context": "Vercel",
-                    "state": "failure",
-                    "description": "Deployment rate limited — retry later.",
-                    "created_at": "2026-09-07T02:00:00Z",
-                    "updated_at": "2026-09-07T02:00:00Z",
-                    "target_url": "https://vercel.com/team/project/new",
-                },
+            "workflow_runs": [
+                self._run(1, sha),
+                self._run(2, sha, conclusion="failure"),
             ]
         }
         with mock.patch.object(vg, "_ORIGINAL_CI_EVIDENCE", return_value="CI"), mock.patch.object(
             vg.vr, "run", return_value=self._proc(payload)
         ):
             with self.assertRaises(vg.vr.BridgeError) as ctx:
-                vg.exact_ci_and_vercel_evidence("jmw7629/vitros-web-dashboard", "b" * 40)
-        self.assertIn("not READY", str(ctx.exception))
-        self.assertIn("rate limited", str(ctx.exception))
+                vg.exact_ci_and_regression_evidence("jmw7629/vitros-web-dashboard", sha)
+        self.assertIn("not green", str(ctx.exception))
+        self.assertIn("completed/failure", str(ctx.exception))
 
-    def test_success_requires_trusted_vercel_evidence_url(self):
-        payload = {
-            "statuses": [
-                {
-                    "id": 3,
-                    "context": "Vercel",
-                    "state": "success",
-                    "created_at": "2026-09-07T03:00:00Z",
-                    "updated_at": "2026-09-07T03:00:00Z",
-                    "target_url": "https://example.invalid/not-vercel",
-                }
-            ]
-        }
+    def test_in_progress_regression_run_is_not_green(self):
+        sha = "e" * 40
+        payload = {"workflow_runs": [self._run(1, sha, status="in_progress", conclusion=None)]}
         with mock.patch.object(vg, "_ORIGINAL_CI_EVIDENCE", return_value="CI"), mock.patch.object(
             vg.vr, "run", return_value=self._proc(payload)
         ):
             with self.assertRaises(vg.vr.BridgeError) as ctx:
-                vg.exact_ci_and_vercel_evidence("jmw7629/vitros-web-dashboard", "c" * 40)
-        self.assertIn("trusted Vercel evidence URL", str(ctx.exception))
+                vg.exact_ci_and_regression_evidence("jmw7629/vitros-web-dashboard", sha)
+        self.assertIn("in_progress/pending", str(ctx.exception))
 
-    def test_success_adds_vercel_preview_to_verifier_evidence(self):
-        payload = {
-            "statuses": [
-                {
-                    "id": 4,
-                    "context": "Vercel",
-                    "state": "success",
-                    "description": "Deployment completed",
-                    "created_at": "2026-09-07T04:00:00Z",
-                    "updated_at": "2026-09-07T04:00:00Z",
-                    "target_url": "https://vercel.com/team/project/deployment",
-                }
-            ]
-        }
+    def test_success_requires_trusted_github_evidence_url(self):
+        sha = "c" * 40
+        payload = {"workflow_runs": [self._run(3, sha, url="https://example.invalid/run/3")]}
+        with mock.patch.object(vg, "_ORIGINAL_CI_EVIDENCE", return_value="CI"), mock.patch.object(
+            vg.vr, "run", return_value=self._proc(payload)
+        ):
+            with self.assertRaises(vg.vr.BridgeError) as ctx:
+                vg.exact_ci_and_regression_evidence("jmw7629/vitros-web-dashboard", sha)
+        self.assertIn("trusted GitHub evidence URL", str(ctx.exception))
+
+    def test_green_exact_head_regression_is_reported(self):
+        sha = "d" * 40
+        payload = {"workflow_runs": [self._run(4, sha)]}
         with mock.patch.object(
             vg, "_ORIGINAL_CI_EVIDENCE", return_value="Auth Guard Fail-Closed Security, CI"
         ), mock.patch.object(vg.vr, "run", return_value=self._proc(payload)):
-            evidence = vg.exact_ci_and_vercel_evidence(
-                "jmw7629/vitros-web-dashboard", "d" * 40
-            )
-        self.assertEqual(evidence, "Auth Guard Fail-Closed Security, CI; Vercel Preview")
+            evidence = vg.exact_ci_and_regression_evidence("jmw7629/vitros-web-dashboard", sha)
+        self.assertEqual(evidence, "Auth Guard Fail-Closed Security, CI; Completion Regression")
 
 
 class InstallerContractTests(unittest.TestCase):

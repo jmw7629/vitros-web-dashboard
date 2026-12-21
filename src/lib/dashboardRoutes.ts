@@ -44,6 +44,7 @@ function isKnownRoute(route: string): boolean {
     "/sap-analytics",
     "/cycle-count",
     "/dhr-scanner",
+    "/email-intake",
     "/health-heatmap",
     "/e-connectivity",
     "/executive-report",
@@ -145,6 +146,7 @@ const VIEWER_BLOCKED = new Set<string>([
   "/reorder-stockout",
   "/cycle-count",
   "/dhr-scanner",
+  "/email-intake",
   "/sap-staging",
   "/rem/import",
   "/rem/kiosk",
@@ -168,9 +170,25 @@ export function isRouteAccessibleByRole(route: string, role: RoleName): boolean 
  * Filter navigation items for a role based on route accessibility.
  * Presentation filter only — server RBAC remains the authority.
  */
+/**
+ * REM screens folded into the REM Kanban (product selector + progress dialog).
+ * Old links redirect there, and saved menus drop them; paths stay in knownRoutes
+ * so previously published configurations still validate.
+ */
+export const RETIRED_ROUTE_REDIRECTS: Readonly<Record<string, string>> = {
+  "/rem/kiosk": "/rem/kanban",
+  "/rem/analyzers": "/rem/kanban",
+  "/rem/vision": "/rem/kanban",
+  "/rem/lvcc": "/rem/kanban",
+};
+
+export function isRetiredRoute(path: string): boolean {
+  return Object.hasOwn(RETIRED_ROUTE_REDIRECTS, path);
+}
+
 export function filterNavItemsForRole<T extends { path: string }>(
   items: T[],
   role: RoleName,
 ): T[] {
-  return items.filter((item) => isRouteAccessibleByRole(item.path, role));
+  return items.filter((item) => !isRetiredRoute(item.path) && isRouteAccessibleByRole(item.path, role));
 }

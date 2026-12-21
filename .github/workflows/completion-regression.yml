@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   behavioral-and-database:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
       postgres:
@@ -102,7 +102,6 @@ jobs:
           node scripts/data-auth-readiness-check.mjs
           node scripts/dhr-delete-action-check.mjs
           node scripts/dhr-delete-ui-check.mjs
-          node scripts/runtime-env-sync-behavior.mjs
       - name: Zen AI administration and provider boundaries
         run: node scripts/zen-ai-admin-behavior-check.mjs
       - name: Cycle Count durable session and UI behavior
@@ -160,7 +159,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f database/tests/employee_reconciliation.sql
 
   rem-operational-database:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
       postgres:
@@ -208,7 +207,7 @@ jobs:
 
 
   dhr-document-database:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
       postgres:

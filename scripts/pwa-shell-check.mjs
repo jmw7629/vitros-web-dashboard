@@ -36,10 +36,20 @@ const touch = html.match(/rel="apple-touch-icon" href="([^"]+)"/)?.[1];
 checkPng(touch, 180, 180);
 const favicon = html.match(/rel="icon" type="image\/png" href="([^"]+)"/)?.[1];
 checkPng(favicon, 192, 192);
-// This baseline deliberately has no service worker. A future worker requires a
-// separately reviewed cache policy, rather than silently enabling private caches.
+// Service worker cache policy (reviewed 2026-12-21). The worker may only cache the
+// app shell: hashed /assets, the navigation HTML and install metadata. It must never
+// handle cross-origin or non-GET requests, so Convex/Supabase data and every write
+// always go to the network and private business data is never stored in a cache.
 const main = fs.readFileSync('src/main.tsx', 'utf8');
-assert.ok(!/serviceWorker\s*\.\s*register/.test(main));
-assert.ok(!fs.existsSync(path.join(publicRoot, 'sw.js')));
-assert.ok(!fs.existsSync(path.join(publicRoot, 'service-worker.js')));
-console.log(`PWA shell metadata and actual PNG dimensions PASS (${root}); offline support deferred`);
+const pwa = fs.readFileSync('src/lib/pwa.ts', 'utf8');
+assert.ok(!/serviceWorker\s*\.\s*register/.test(main), 'register the worker through src/lib/pwa.ts only');
+assert.match(main, /registerServiceWorker\(\)/);
+assert.match(pwa, /import\.meta\.env\.PROD/, 'worker must not register in development');
+assert.match(pwa, /protocol === "https:"/, 'worker must register on secure web origins only');
+assert.ok(!fs.existsSync(path.join(publicRoot, 'service-worker.js')), 'one worker only: sw.js');
+const sw = fs.readFileSync(path.join(publicRoot, 'sw.js'), 'utf8');
+assert.match(sw, /if \(request\.method !== "GET"\) return;/, 'worker must ignore non-GET requests');
+assert.match(sw, /if \(url\.origin !== self\.location\.origin\) return;/, 'worker must ignore cross-origin requests');
+assert.ok(!/convex|supabase|\/api\//i.test(sw.replace(/\/\*[\s\S]*?\*\//g, '')), 'worker must not reference data APIs');
+assert.ok(/cache\.put\("\/", /.test(sw), 'navigations cache only the shared app shell');
+console.log(`PWA shell metadata, actual PNG dimensions and service-worker cache policy PASS (${root})`);

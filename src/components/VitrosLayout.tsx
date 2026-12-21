@@ -6,6 +6,7 @@ import { useConvexData } from "../hooks/useConvexData";
 import { useTheme } from "../contexts/ThemeContext";
 import { useConfig } from "../hooks/useConfig";
 import { Menu } from "lucide-react";
+import { InstallAppBanner } from "./InstallAppBanner";
 
 export function VitrosLayout() {
   const { isLoading, error } = useConvexData();
@@ -34,6 +35,8 @@ export function VitrosLayout() {
           </button>
           <span className="text-sm font-semibold" style={{ color: palette.textSecondary }}>{sectionLabel}</span>
         </div>
+
+        <InstallAppBanner />
 
         {/* Page content */}
         {isLoading ? (

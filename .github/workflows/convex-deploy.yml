@@ -1,0 +1,71 @@
+name: Deploy Convex functions
+
+# Replaces the former Vercel production build step (`npx convex deploy`).
+# Works with either backend, chosen by which repository secrets exist:
+#   - Self-hosted Convex (no plan limits): CONVEX_SELF_HOSTED_URL + CONVEX_SELF_HOSTED_ADMIN_KEY
+#   - Convex Cloud:                       CONVEX_DEPLOY_KEY
+# Runtime secrets (Supabase service role, auth keys, AI keys) are managed directly
+# in the Convex deployment with `npx convex env set`; this workflow never copies them.
+# With no backend secret configured, the job reports that and succeeds without deploying.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "convex/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/convex-deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: convex-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: convex-production
+    env:
+      CONVEX_SELF_HOSTED_URL: ${{ secrets.CONVEX_SELF_HOSTED_URL }}
+      CONVEX_SELF_HOSTED_ADMIN_KEY: ${{ secrets.CONVEX_SELF_HOSTED_ADMIN_KEY }}
+      CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+    steps:
+      - name: Select backend
+        id: target
+        run: |
+          if [ -n "$CONVEX_SELF_HOSTED_URL" ] && [ -n "$CONVEX_SELF_HOSTED_ADMIN_KEY" ]; then
+            echo "mode=self-hosted" >> "$GITHUB_OUTPUT"
+          elif [ -n "$CONVEX_DEPLOY_KEY" ]; then
+            echo "mode=cloud" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=none" >> "$GITHUB_OUTPUT"
+            echo "::notice::No Convex deployment secret is configured; skipping deploy."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.target.outputs.mode != 'none'
+      - uses: actions/setup-node@v4
+        if: steps.target.outputs.mode != 'none'
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        if: steps.target.outputs.mode != 'none'
+        run: npm ci --no-audit --no-fund
+      - name: Type-check Convex functions
+        if: steps.target.outputs.mode != 'none'
+        run: npx tsc -p convex/tsconfig.json --noEmit
+      - name: Deploy to self-hosted Convex
+        if: steps.target.outputs.mode == 'self-hosted'
+        env:
+          CONVEX_DEPLOY_KEY: ""
+        run: npx convex deploy --yes
+      - name: Deploy to Convex Cloud
+        if: steps.target.outputs.mode == 'cloud'
+        env:
+          CONVEX_SELF_HOSTED_URL: ""
+          CONVEX_SELF_HOSTED_ADMIN_KEY: ""
+        run: npx convex deploy --yes

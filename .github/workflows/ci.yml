@@ -35,8 +35,8 @@ jobs:
         run: node scripts/browser-safe-read-security-check.mjs
       - name: Browser safe-read staging runtime smoke
         run: node scripts/browser-safe-read-staging-smoke.mjs
-      - name: Vercel Convex production coupling check
-        run: node scripts/vercel-convex-coupling-check.mjs
+      - name: Browser response headers security check
+        run: node scripts/browser-response-headers-security-check.mjs
       - name: REM workbook import security check
         run: node scripts/rem-workbook-import-security-check.mjs
       - name: REM shared provider authoritative-read check
@@ -59,7 +59,7 @@ jobs:
         run: node scripts/refresh-coordinator-check.mjs
       - name: Lint
         run: npm run lint || true
-      - name: Vercel Convex runtime env sync regression gate
+      - name: Deployment secret-boundary gate
         run: node scripts/regression-gate.mjs
       - name: Git diff check
         run: git diff --check

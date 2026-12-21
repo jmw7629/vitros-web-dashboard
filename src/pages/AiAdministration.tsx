@@ -25,7 +25,7 @@ function errorText(error: unknown) {
     "Dashboard AI daily limit reached. Superuser can adjust the limit.",
   ];
   return allowed.find(text => message.includes(text)) ??
-    (message.includes("OPENCODE_ZEN_API_KEY") ? "A dedicated Zen key is missing. Add OPENCODE_ZEN_API_KEY in Vercel production and deploy." :
+    (message.includes("OPENCODE_ZEN_API_KEY") ? "A dedicated Zen key is missing. Set OPENCODE_ZEN_API_KEY in the Convex deployment environment (npx convex env set OPENCODE_ZEN_API_KEY)." :
     message.includes("restricted") || message.includes("OpenCode client") ? "The provider restricted this free model to OpenCode clients. No paid fallback was used." :
     message.includes("paused") || message.includes("disabled") ? "This AI feature is paused in the saved configuration." :
     message.includes("catalog") ? "The free-model catalog could not be verified. Refresh and try again." :
@@ -122,10 +122,9 @@ export function AiAdministrationPanel() {
     <WebCard className="space-y-3 p-4">
       <h3 className="font-bold">Connection and free model catalog</h3>
       <p className="text-sm">Dedicated Zen key: <strong>{keyConfigured === null ? "Not checked" : keyConfigured ? "Configured on server" : "Missing"}</strong></p>
-      <p className="text-xs text-slate-400">Manage the secret as OPENCODE_ZEN_API_KEY in Vercel production, then deploy to sync it to the server. Go and OpenAI credentials are never used. Provider credits and free quotas are managed by OpenCode; token totals include only reported usage.</p>
+      <p className="text-xs text-slate-400">Manage the secret as OPENCODE_ZEN_API_KEY directly in the Convex deployment environment (npx convex env set OPENCODE_ZEN_API_KEY); it is read on the server only. Go and OpenAI credentials are never used. Provider credits and free quotas are managed by OpenCode; token totals include only reported usage.</p>
       <div className="flex flex-wrap gap-3 text-sm text-indigo-300 underline">
         <a target="_blank" rel="noreferrer" href="https://opencode.ai/auth">OpenCode console</a>
-        <a target="_blank" rel="noreferrer" href="https://vercel.com/joewillisny-1019/vitros-web-dashboard/settings/environment-variables">Vercel environment</a>
         <a target="_blank" rel="noreferrer" href="https://opencode.ai/docs/zen/#privacy">Model data-use policies</a>
       </div>
       <p className="text-xs text-slate-400">{data.catalog ? "Catalog verified " + new Date(data.catalog.fetchedAt).toLocaleString() : "Catalog has not been verified."} {stale ? "Refresh required before enabling or saving model settings." : models.length + " verified free models."}</p>

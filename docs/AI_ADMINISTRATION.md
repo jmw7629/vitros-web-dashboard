@@ -5,7 +5,7 @@ Open REM Command Center as Superuser, then choose **AI Administration** in the s
 The dashboard uses only OpenCode Zen models that the current catalog lists with zero input, output and cache prices. The variant is default. Go and OpenAI credentials and paid-model fallbacks are excluded. Catalog verification expires after five minutes; requests refresh it automatically and stop if verification fails. Free availability and provider limits can change.
 
 ## Server credential
-Set the dedicated Zen key as **OPENCODE_ZEN_API_KEY** in the production Vercel environment and deploy. The existing production build synchronizes this explicitly named secret to Convex without printing it. Alternatively, manage that named key directly in Convex. Missing Vercel values preserve an existing Convex key. Neither the browser nor configuration/audit tables receive the secret.
+Set the dedicated Zen key as **OPENCODE_ZEN_API_KEY** directly in the Convex deployment environment (`npx convex env set OPENCODE_ZEN_API_KEY`, which reads the value from stdin when it is omitted). No build or deploy step copies it. Neither the browser nor configuration/audit tables receive the secret.
 
 Use Refresh status, Refresh free models and Test saved text model. “Configured” confirms presence only; a successful test confirms that model's access. If OpenCode restricts a free model to supported clients, the request stops and reports the restriction. The application does not spoof client/session identifiers or switch to paid access.
 
