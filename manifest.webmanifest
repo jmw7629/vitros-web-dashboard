@@ -1,0 +1,24 @@
+{
+  "id": "/",
+  "name": "REM Command Center",
+  "short_name": "REM",
+  "description": "REM Command Center \u2014 inventory, receiving, DHR, SAP staging, and operational dashboard.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0c111b",
+  "theme_color": "#0c111b",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Scan Kiosk", "short_name": "Scan", "url": "/scan-kiosk", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "REM Kanban", "short_name": "Kanban", "url": "/rem/kanban", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "DHR Scanner", "short_name": "DHR", "url": "/dhr-scanner", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
