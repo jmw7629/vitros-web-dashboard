@@ -1,5 +1,9 @@
 # Self-hosted Convex backend + dashboard (open source, free).
-# Stores its data in the same company PostgreSQL server, database "convex_self_hosted".
+# Stores its data in the company PostgreSQL (self-hosted Supabase), database
+# "convex_self_hosted": self-hosted Convex derives the database name from INSTANCE_NAME
+# (dashes become underscores), so INSTANCE_NAME must stay convex-self-hosted.
+# It joins the Supabase Docker network (vitros-db_default, created when Supabase starts
+# from /srv/vitros-db) and reaches PostgreSQL by its service name, db.
 # Start: docker compose -f docker-compose.convex.yml --env-file convex.env up -d
 services:
   backend:
@@ -13,13 +17,16 @@ services:
     volumes:
       - convex-data:/convex/data   # uploaded files (scans, workbooks)
     environment:
-      - INSTANCE_NAME=${INSTANCE_NAME:-vitros}
+      - INSTANCE_NAME=${INSTANCE_NAME:-convex-self-hosted}
       - INSTANCE_SECRET=${INSTANCE_SECRET:?set INSTANCE_SECRET in convex.env}
       - CONVEX_CLOUD_ORIGIN=${CONVEX_CLOUD_ORIGIN:?}
       - CONVEX_SITE_ORIGIN=${CONVEX_SITE_ORIGIN:?}
       - POSTGRES_URL=${POSTGRES_URL:?}
       - DO_NOT_REQUIRE_SSL=${DO_NOT_REQUIRE_SSL:-}
       - DISABLE_BEACON=true
+    networks:
+      - default
+      - supabase
     healthcheck:
       test: curl -f http://localhost:3210/version
       interval: 5s
@@ -38,3 +45,8 @@ services:
 
 volumes:
   convex-data:
+
+networks:
+  supabase:
+    external: true
+    name: vitros-db_default
