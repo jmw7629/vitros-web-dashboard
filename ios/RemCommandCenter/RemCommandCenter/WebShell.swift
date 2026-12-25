@@ -30,6 +30,10 @@ enum WebShell {
       window.addEventListener('orientationchange', apply);
     })();
     """
+    /// WKWebView ignores window.print(), so it is handed to the iOS print sheet.
+    static let printMessage = "remPrint"
+    static let printScript = "window.print = function () { window.webkit.messageHandlers.\(printMessage).postMessage(document.title); };"
+
     /// Matches the web app's `<body>` background so there is no flash on launch.
     static let pageBackground = Color(red: 12 / 255, green: 17 / 255, blue: 27 / 255)
     static let pageBackgroundUI = UIColor(red: 12 / 255, green: 17 / 255, blue: 27 / 255, alpha: 1)
@@ -146,6 +150,11 @@ private struct WebView: UIViewRepresentable {
         configuration.allowsInlineMediaPlayback = true
         configuration.mediaTypesRequiringUserActionForPlayback = []
         configuration.defaultWebpagePreferences.allowsContentJavaScript = true
+        // File exports check for Safari before using a normal download link.
+        configuration.applicationNameForUserAgent = "Version/17.0 Mobile/15E148 Safari/604.1"
+        configuration.userContentController.add(context.coordinator, name: WebShell.printMessage)
+        configuration.userContentController.addUserScript(WKUserScript(
+            source: WebShell.printScript, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         configuration.userContentController.addUserScript(WKUserScript(
             source: WebShell.desktopViewportScript, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
 
@@ -174,8 +183,71 @@ private struct WebView: UIViewRepresentable {
 
     func updateUIView(_ webView: WKWebView, context: Context) {}
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, WKDownloadDelegate {
         weak var webView: WKWebView?
+        private var downloads: [ObjectIdentifier: URL] = [:]
+
+        // MARK: Print
+
+        func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+            guard message.name == WebShell.printMessage, message.frameInfo.isMainFrame, let webView else { return }
+            let info = UIPrintInfo(dictionary: nil)
+            info.outputType = .general
+            info.jobName = (message.body as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "REM Command Center"
+            let printer = UIPrintInteractionController.shared
+            printer.printInfo = info
+            let formatter = webView.viewPrintFormatter()
+            formatter.perPageContentInsets = UIEdgeInsets(top: 36, left: 36, bottom: 36, right: 36)
+            printer.printFormatter = formatter
+            // The page keeps its print document in place until it hears that printing ended.
+            let finished: UIPrintInteractionController.CompletionHandler = { _, _, _ in
+                webView.evaluateJavaScript("window.dispatchEvent(new Event('afterprint'))")
+            }
+            let shown = UIDevice.current.userInterfaceIdiom == .pad
+                ? printer.present(from: CGRect(x: webView.bounds.midX, y: webView.safeAreaInsets.top + 44, width: 1, height: 1), in: webView, animated: true, completionHandler: finished)
+                : printer.present(animated: true, completionHandler: finished)
+            if !shown { finished(printer, false, nil) }
+        }
+
+        // MARK: Downloads (CSV and Excel exports)
+
+        func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
+            download.delegate = self
+        }
+
+        func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String, completionHandler: @escaping @MainActor (URL?) -> Void) {
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+            let name = URL(fileURLWithPath: suggestedFilename).lastPathComponent
+            do {
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                let file = folder.appendingPathComponent(name.isEmpty ? "REM export" : name)
+                downloads[ObjectIdentifier(download)] = file
+                completionHandler(file)
+            } catch {
+                completionHandler(nil)
+            }
+        }
+
+        func downloadDidFinish(_ download: WKDownload) {
+            guard let file = downloads.removeValue(forKey: ObjectIdentifier(download)), let webView else { return }
+            let share = UIActivityViewController(activityItems: [file], applicationActivities: nil)
+            share.completionWithItemsHandler = { _, _, _, _ in
+                try? FileManager.default.removeItem(at: file.deletingLastPathComponent())
+            }
+            share.popoverPresentationController?.sourceView = webView
+            share.popoverPresentationController?.sourceRect = CGRect(x: webView.bounds.midX, y: webView.safeAreaInsets.top + 44, width: 1, height: 1)
+            present(share, from: webView) {}
+        }
+
+        func download(_ download: WKDownload, didFailWithError error: any Error, resumeData: Data?) {
+            if let file = downloads.removeValue(forKey: ObjectIdentifier(download)) {
+                try? FileManager.default.removeItem(at: file.deletingLastPathComponent())
+            }
+            guard let webView else { return }
+            let alert = UIAlertController(title: "The file could not be exported", message: "Try the export again.", preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "OK", style: .default))
+            present(alert, from: webView) {}
+        }
 
         @objc func reload(_ sender: UIRefreshControl) {
             webView?.reload()
@@ -186,6 +258,10 @@ private struct WebView: UIViewRepresentable {
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
             guard let url = action.request.url, let scheme = url.scheme?.lowercased() else {
                 decisionHandler(.cancel)
+                return
+            }
+            if action.shouldPerformDownload, scheme == "blob" || scheme == "data" || scheme == WebShell.scheme {
+                decisionHandler(.download)
                 return
             }
             if scheme == WebShell.scheme || scheme == "about" || scheme == "blob" || scheme == "data" {
@@ -249,7 +325,7 @@ private struct WebView: UIViewRepresentable {
             present(alert, from: webView) { completionHandler(nil) }
         }
 
-        private func present(_ alert: UIAlertController, from webView: WKWebView, orElse fallback: @escaping () -> Void) {
+        private func present(_ alert: UIViewController, from webView: WKWebView, orElse fallback: @escaping () -> Void) {
             var top = webView.window?.rootViewController
             while let presented = top?.presentedViewController { top = presented }
             guard let top else { fallback(); return }
