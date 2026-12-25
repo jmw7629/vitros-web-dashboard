@@ -242,7 +242,9 @@ private struct WebView: UIViewRepresentable {
             startCheck = Task { @MainActor [weak self] in
                 try? await Task.sleep(nanoseconds: 10_000_000_000)
                 guard !Task.isCancelled, let self, let webView = self.webView else { return }
-                if (try? await webView.evaluateJavaScript(WebShell.startedScript)) as? Bool == true {
+                // No answer (for example, the app is in the background) proves nothing either way.
+                guard let started = (try? await webView.evaluateJavaScript(WebShell.startedScript)) as? Bool else { return }
+                if started {
                     await self.updater.confirmStarted(next)
                 } else if next.root != WebShell.webRoot {
                     await self.updater.reject(next)
