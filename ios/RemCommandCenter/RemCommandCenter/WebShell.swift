@@ -44,12 +44,22 @@ enum WebShell {
         let index = url.appendingPathComponent("index.html")
         return FileManager.default.fileExists(atPath: index.path) ? url : nil
     }
+
+    static var updateStorage: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Web", isDirectory: true)
+    }
+    /// True when replacing the page cannot lose anything: no open dialog and nothing typed.
+    static let idleScript = """
+    !document.querySelector('[role="dialog"],[role="alertdialog"]') &&
+    !Array.from(document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea')).some(function (e) { return e.value; })
+    """
+    static let startedScript = "((document.getElementById('root') || {}).childElementCount || 0) > 0"
 }
 
-/// Serves files from `Web.bundle`. Unknown extensionless paths fall back to
+/// Serves files from the current web build. Unknown extensionless paths fall back to
 /// `index.html` so React Router deep links and reloads work.
 final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
-    private let root: URL
+    var root: URL { didSet { root = root.standardizedFileURL } }
 
     init(root: URL) { self.root = root.standardizedFileURL }
 
@@ -141,11 +151,11 @@ struct WebShellView: View {
 private struct WebView: UIViewRepresentable {
     let root: URL
 
-    func makeCoordinator() -> Coordinator { Coordinator() }
+    func makeCoordinator() -> Coordinator { Coordinator(bundledRoot: root) }
 
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
-        configuration.setURLSchemeHandler(BundleSchemeHandler(root: root), forURLScheme: WebShell.scheme)
+        configuration.setURLSchemeHandler(context.coordinator.handler, forURLScheme: WebShell.scheme)
         configuration.websiteDataStore = .default()
         configuration.allowsInlineMediaPlayback = true
         configuration.mediaTypesRequiringUserActionForPlayback = []
@@ -177,7 +187,7 @@ private struct WebView: UIViewRepresentable {
         webView.scrollView.refreshControl = refresh
 
         context.coordinator.webView = webView
-        webView.load(URLRequest(url: WebShell.startURL))
+        context.coordinator.start()
         return webView
     }
 
@@ -185,7 +195,83 @@ private struct WebView: UIViewRepresentable {
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, WKDownloadDelegate {
         weak var webView: WKWebView?
+        let handler: BundleSchemeHandler
         private var downloads: [ObjectIdentifier: URL] = [:]
+        private let updater: WebUpdater
+        private var release: WebUpdater.Release?
+        private var launchedAt = Date.distantPast
+        private var leftAt: Date?
+        private var checkedAt = Date.distantPast
+        private var updateReady = false
+        private var startCheck: Task<Void, Never>?
+        private var observers: [any NSObjectProtocol] = []
+
+        init(bundledRoot: URL) {
+            handler = BundleSchemeHandler(root: bundledRoot)
+            updater = WebUpdater(bundledRoot: bundledRoot, storage: WebShell.updateStorage)
+            super.init()
+        }
+
+        deinit { observers.forEach(NotificationCenter.default.removeObserver) }
+
+        // MARK: Dashboard updates
+
+        @MainActor func start() {
+            launchedAt = Date()
+            let center = NotificationCenter.default
+            observers = [
+                center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in self?.leftAt = Date() },
+                center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+                    Task { @MainActor in await self?.returned() }
+                },
+            ]
+            Task { @MainActor in
+                await show()
+                await check()
+            }
+        }
+
+        /// Loads the newest build on the device and makes sure it starts.
+        @MainActor private func show() async {
+            let next = await updater.beginStart()
+            release = next
+            updateReady = false
+            handler.root = next.root
+            webView?.load(URLRequest(url: WebShell.startURL))
+            startCheck?.cancel()
+            startCheck = Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: 10_000_000_000)
+                guard !Task.isCancelled, let self, let webView = self.webView else { return }
+                if (try? await webView.evaluateJavaScript(WebShell.startedScript)) as? Bool == true {
+                    await self.updater.confirmStarted(next)
+                } else if next.root != WebShell.webRoot {
+                    await self.updater.reject(next)
+                    await self.show()
+                }
+            }
+        }
+
+        @MainActor private func check() async {
+            guard let release, Date().timeIntervalSince(checkedAt) > 300 else { return }
+            checkedAt = Date()
+            // Offline or a half-published build: keep the current one and try again later.
+            guard (try? await updater.check(showing: release)) == true else { return }
+            updateReady = true
+            // Just opened: switch now. Otherwise wait for a long absence or the next launch.
+            if Date().timeIntervalSince(launchedAt) < 45 { await showIfIdle() }
+        }
+
+        @MainActor private func returned() async {
+            let away = leftAt.map { Date().timeIntervalSince($0) } ?? 0
+            if updateReady, away > 900 { await showIfIdle() }
+            if away > 900 { launchedAt = Date() }
+            await check()
+        }
+
+        @MainActor private func showIfIdle() async {
+            guard let webView, (try? await webView.evaluateJavaScript(WebShell.idleScript)) as? Bool == true else { return }
+            await show()
+        }
 
         // MARK: Print
 

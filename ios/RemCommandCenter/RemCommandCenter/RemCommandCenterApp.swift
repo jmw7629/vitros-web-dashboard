@@ -4,7 +4,8 @@ import SwiftUI
 ///
 /// The app ships the production web build inside its bundle and serves it to a
 /// WKWebView, so it looks and behaves exactly like the web dashboard while talking
-/// to Convex directly. It does not depend on any web hosting being online.
+/// to Convex directly. Newer published builds are downloaded in the background (see
+/// `WebUpdater`); the bundled build always works without any web hosting being online.
 @main
 struct RemCommandCenterApp: App {
     var body: some Scene {

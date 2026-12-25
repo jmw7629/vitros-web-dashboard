@@ -72,3 +72,9 @@
 - Print through `usePrintDocument` (portal plus `html.rem-printing`); page-level `window.print()` relies on the `@media print` palette override.
 - Visual rule from the owner: not boxy. Use hairlines and space; `WebCard` has no outline, `DashCard` is a flat figure. Do not nest filled panels.
 - Playwright screenshots dismiss an open Radix context menu; reopen it before clicking an item.
+
+## 2026-12-25 — iOS app updates its dashboard
+- `pages.yml` writes `app-build.json` (build number, SHA-256 per file) into the published site; the app (`WebUpdater`) reads it from `raw.githubusercontent.com/.../gh-pages/`, because `rem.prfktagent.com` has no DNS record yet. Change `publishedSite` when hosting moves.
+- A download is switched to only at launch or after 15 minutes away, and only with no dialog open and nothing typed. Two unconfirmed starts or an empty page reject the build and fall back to the one inside the app.
+- When the dashboard starts needing a new native feature, raise `minimumShell` in `scripts/write-app-manifest.mjs` and `WebUpdater.shellVersion` together, and ship the app first.
+- WKWebView ignores `window.print()` and blob downloads; both are bridged in `WebShell.swift`.

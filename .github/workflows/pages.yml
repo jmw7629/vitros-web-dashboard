@@ -55,6 +55,9 @@ jobs:
               exit 1
             fi
           done
+      - name: List the build for the iOS app
+        # The app downloads a build only when this list names a higher build number.
+        run: node scripts/write-app-manifest.mjs dist
       - name: Prepare Pages output
         run: |
           # GitHub Pages has no SPA rewrites: serve the app for unknown paths so
