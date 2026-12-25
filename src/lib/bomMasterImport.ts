@@ -1,3 +1,4 @@
+import { effectiveModels } from "./partMetadata";
 import * as XLSX from "xlsx";
 import type { Part } from "../hooks/useConvexData";
 
@@ -71,10 +72,17 @@ function headerIndex(header: unknown[], name: string): number {
   return header.findIndex(h => text(h).toLowerCase() === wanted);
 }
 
+const bomSheetName = (sheetNames: string[]) => sheetNames.find(name => text(name).toLowerCase() === "integrated bom");
+
+/** True when a workbook is the Integrated BOM master rather than the REM production plan. */
+export function isIntegratedBom(sheetNames: string[]): boolean {
+  return bomSheetName(sheetNames) !== undefined;
+}
+
 export function parseBomWorkbook(buffer: ArrayBuffer): { bom: BomRow[]; sap: Map<string, SapRef>; duplicates: string[]; warnings: string[] } {
   const wb = XLSX.read(buffer, { type: "array", cellDates: true });
   const warnings: string[] = [];
-  const sheet = wb.Sheets["Integrated BOM"];
+  const sheet = wb.Sheets[bomSheetName(wb.SheetNames) ?? ""];
   if (!sheet) throw new Error('Sheet "Integrated BOM" was not found in this workbook.');
   const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: true, defval: null });
   const header = rows[0] ?? [];
@@ -147,7 +155,8 @@ export function buildBomPreview(parsed: ReturnType<typeof parseBomWorkbook>, par
       if (bom.description) add("description", "Description", part.description, bom.description);
       if (bom.module) add("module", "Module", part.module || "", bom.module);
       if (bom.side) add("system_side", "Dry/Wet", part.systemSide || "Not mapped", bom.side);
-      if (bom.models.length) add("supported_models", "Models", [...(part.supportedModels ?? [])].sort(), [...bom.models].sort());
+      // No model quantity on the BOM means 5600; compared with the stored value so blanks are filled in.
+      add("supported_models", "Models", [...(part.supportedModels ?? [])].sort(), effectiveModels(bom.models).sort());
       add("on_plan", "On plan", part.onPlan, bom.onPlan);
       if (bom.reorderPoint !== null) {
         add("min_qty", "Min (RP)", part.minQty, bom.reorderPoint);

@@ -1,5 +1,5 @@
 import { useAction } from "convex/react";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Part } from "../../hooks/useConvexData";
 import { buildBomPreview, parseBomWorkbook, proposalUpdates, type BomImportPreview } from "../../lib/bomMasterImport";
@@ -9,7 +9,7 @@ import { theme } from "./SharedComponents";
 type CreatePart = (p: { partNumber: string; description: string; type: string; qoh: number; min: number; max: number; onPlan: boolean }) => Promise<unknown>;
 type Outcome = { partNumber: string; ok: boolean; detail: string };
 
-export function BomImportDialog({ parts, defaultPartType, createPart, onDone, onClose }: { parts: Part[]; defaultPartType: string; createPart: CreatePart; onDone: () => unknown; onClose: () => void }) {
+export function BomImportDialog({ parts, defaultPartType, createPart, onDone, onClose, initialFile }: { parts: Part[]; defaultPartType: string; createPart: CreatePart; onDone: () => unknown; onClose: () => void; initialFile?: File }) {
   const updatePartMaster = useAction(api.partMasterActions.updatePartMaster);
   const [preview, setPreview] = useState<BomImportPreview | null>(null);
   const [fileName, setFileName] = useState("");
@@ -34,6 +34,14 @@ export function BomImportDialog({ parts, defaultPartType, createPart, onDone, on
       runId.current = crypto.randomUUID();
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to read workbook"); }
   };
+
+  // A file already chosen on another screen (REM Bulk Import) is read straight away.
+  const loadedInitial = useRef(false);
+  useEffect(() => {
+    if (!initialFile || loadedInitial.current) return;
+    loadedInitial.current = true;
+    void load(initialFile);
+  });
 
   const apply = async () => {
     if (!preview || busy) return;
@@ -67,7 +75,7 @@ export function BomImportDialog({ parts, defaultPartType, createPart, onDone, on
         <DialogTitle>Import Integrated BOM</DialogTitle>
         <DialogDescription>Updates descriptions, module, Dry/Wet, models, on-plan and stocking plan (Min = RP, Max = RP + RQ). On-hand is never overwritten — SAP figures are shown for review only. Nothing changes until you apply.</DialogDescription>
       </DialogHeader>
-      <label className="block text-sm font-semibold">Workbook (.xlsx)
+      <label className="block text-sm font-semibold">{initialFile ? `Using ${fileName || initialFile.name}. Choose a different workbook (.xlsx)` : "Workbook (.xlsx)"}
         <input type="file" accept=".xlsx,.xlsm,.xls" disabled={busy} className="block mt-1 text-sm" onChange={e => { const f = e.target.files?.[0]; if (f) void load(f); }} />
       </label>
       {error && <p role="alert" className="rounded-lg border border-red-500 p-3 text-sm">{error}</p>}

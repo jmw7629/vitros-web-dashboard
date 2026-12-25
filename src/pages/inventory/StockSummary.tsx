@@ -1,6 +1,6 @@
 import { useAction } from "convex/react";
 import { api } from "../../../convex/_generated/api";
-import { normalizePartColumns, listDisplay, partSearchText, stockCsv, parseMetadataList } from "../../lib/partMetadata";
+import { normalizePartColumns, listDisplay, modelsDisplay, partSearchText, stockCsv, parseMetadataList } from "../../lib/partMetadata";
 import { kitPartQuantity } from "../../lib/kitDemand";
 import { BomImportDialog } from "../../components/vitros/BomImportDialog";
 import { useState, useMemo, useCallback } from "react";
@@ -115,7 +115,7 @@ export function StockSummary() {
       maxQty: String(p.maxQty ?? ""),
       onPlan: !!p.onPlan,
       module: p.module || "",
-      supportedModels: (p.supportedModels || []).join(" / "),
+      supportedModels: modelsDisplay(p.supportedModels),
       subassemblyCodes: (p.subassemblyCodes || []).join(" / "),
       systemSide: p.systemSide || "Not mapped",
     });
@@ -280,7 +280,7 @@ export function StockSummary() {
             ["Part Number", part.partNumber],
             ["Description", part.description],
             ["Type", nType],
-            ["Models", listDisplay(part.supportedModels)],
+            ["Models", modelsDisplay(part.supportedModels)],
             ["Subassembly", part.module || "Not verified"],
             ["Subcode", listDisplay(part.subassemblyCodes)],
             ["Dry / Wet", part.systemSide || "Not mapped"],
@@ -644,7 +644,7 @@ export function StockSummary() {
                           case "supportedModels":
                           case "subassemblyCodes":
                           case "systemSide":
-                            return <span key={col.key} data-stock-column={col.key} className="min-w-0 break-words text-xs" style={{color:theme.textSecondary}}>{col.key === "systemSide" ? p.systemSide || "Not mapped" : listDisplay(p[col.key])}</span>;
+                            return <span key={col.key} data-stock-column={col.key} className="min-w-0 break-words text-xs" style={{color:theme.textSecondary}}>{col.key === "systemSide" ? p.systemSide || "Not mapped" : col.key === "supportedModels" ? modelsDisplay(p.supportedModels) : listDisplay(p[col.key])}</span>;
                           case "module":
                             return (
                               <span key={col.key} data-stock-column={col.key} className="min-w-0 break-words text-sm text-center" style={{ color: theme.textSecondary }}>

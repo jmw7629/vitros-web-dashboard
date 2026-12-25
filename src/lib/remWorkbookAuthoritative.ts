@@ -210,6 +210,25 @@ function inferPlanYear(workbook: XLSX.WorkBook) {
     const match = normalize(name).match(/^(20\d{2}) summary$/);
     if (match) return Number(match[1]);
   }
+  // The summary tab can be renamed or missing. Accept other internal evidence only when
+  // it is unanimous: a year in a summary tab name, then "2026 Q1" style pivot labels.
+  const only = (years: Set<number>) => (years.size === 1 ? [...years][0] : undefined);
+  const named = new Set<number>();
+  const quarters = new Set<number>();
+  for (const name of workbook.SheetNames) {
+    const label = normalize(name);
+    const year = label.includes("summary") ? label.match(/(?:^|\D)(20\d{2})(?:\D|$)/) : null;
+    if (year) named.add(Number(year[1]));
+    if (!label.includes("summary")) continue;
+    for (const row of matrix(workbook.Sheets[name])) {
+      for (const cell of row) {
+        const quarter = normalize(cell).match(/^(20\d{2}) q[1-4]$/);
+        if (quarter) quarters.add(Number(quarter[1]));
+      }
+    }
+  }
+  const inferred = named.size ? only(named) : only(quarters);
+  if (inferred) return inferred;
   throw new Error("REM workbook year could not be established from its internal summary sheet");
 }
 

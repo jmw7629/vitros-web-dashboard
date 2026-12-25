@@ -60,3 +60,8 @@
 - Data migration: `pg_dump --no-owner` (keep privileges; `--no-privileges` would let Supabase's default grants reopen the least-privilege revokes). `pg_restore` reads a custom-format dump from stdin, so `docker compose exec -T db pg_restore ... < dump` works; verified that revokes and RLS survive.
 - Self-hosted Convex: database name comes from INSTANCE_NAME (dashes to underscores), so INSTANCE_NAME=convex-self-hosted for database convex_self_hosted. It joins Supabase's Docker network `vitros-db_default` and uses host `db`.
 - `npx convex env set NAME` reads the value from piped stdin; the handover's `setsecret` helper uses `read -rsp` so secrets never reach the screen or shell history.
+
+## 2026-12-25 — Import screen and part models
+- "REM workbook year could not be established" on `/rem/import` came from choosing the Integrated BOM there. The screen now recognizes a BOM (`isIntegratedBom`) and opens the stocking-plan and kit reviews via `IntegratedBomImport`; REM pages themselves must not import `useConvexData` (CI check).
+- Year detection falls back to a renamed summary tab, then unanimous "2026 Q1" labels in summary tabs. Never the filename; conflicting evidence is rejected.
+- Business rule: a part with no model recorded is a 5600 (`effectiveModels` in `src/lib/partMetadata.ts`). The BOM import writes it; displays, search and CSV apply it to blanks.
