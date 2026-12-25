@@ -21,7 +21,7 @@ let progress=Object.fromEntries(stages.map(k=>[k,k==='servicePct'?25:0]));let re
 let record={id:'unit-1',serialNumber:'SYNTHETIC-5600',itemType:'5600',currentStage:'Service',revision,notes:'',progress,updatedAt:null,engineerName:null};
 let lvcc=[];let registered=[];
 const visionKeys=['servicePct','finalLinePct','packagingPct','releaseTestingPct','qaReleasePct','sapReleasePct'];
-const visionExisting={_id:'vision-existing',serialNumber:'SYNTHETIC-VISION',analyzerType:'VISION',currentStage:'Service',isComplete:false,stageProgress:Object.fromEntries(visionKeys.map(k=>[k,k==='servicePct'?25:null]))};
+const visionExisting={_id:'vision-existing',serialNumber:'SYNTHETIC-VISION',analyzerType:'VISION',currentStage:'Service',isComplete:false,progressUpdatedAt:null,progressEngineerName:null,stageProgress:Object.fromEntries(visionKeys.map(k=>[k,k==='servicePct'?25:null]))};
 window.__remTest={saved,history};
 const directory=[{id:'engineer-1',name:'Test Engineer',initials:'TE'}];
 const actions={listTaskNotes:async()=>({notes:[],engineers:directory,canWrite:true}),getDetail:async(a)=>({record:a.recordId==='unit-1'?{...record,revision,progress:{...progress}}:{id:a.recordId,serialNumber:registered.find(r=>r._id===a.recordId)?.serialNumber??'SYNTHETIC-VISION',itemType:a.kind==='vision'?'VISION':'5600',currentStage:'Unassigned',revision:0,notes:'',progress:Object.fromEntries((a.kind==='vision'?visionKeys:stages).map(k=>[k,null])),updatedAt:'2026-10-06T17:00:00Z',engineerName:'Test Engineer'},engineers:directory,history:a.recordId==='unit-1'?[...history]:[],canWrite:true}),listEngineers:async()=>directory,updateProgress:async(a)=>{
@@ -34,7 +34,7 @@ const actions={listTaskNotes:async()=>({notes:[],engineers:directory,canWrite:tr
  },createAnalyzer:async(a)=>{saved.push(a);if(window.__remTest.registrationFailOnce){window.__remTest.registrationFailOnce=false;throw Error('Registration response lost');}const r={_id:'registered-'+a.serialNumber,serialNumber:a.serialNumber,analyzerType:a.analyzerType,currentStage:'Unassigned',isComplete:false,stageProgress:Object.fromEntries((a.family==='VISION'?visionKeys:stages).map(k=>[k,null]))};registered=[...registered,r];return{record:{id:r._id,serialNumber:r.serialNumber}};},createLvcc:async(a)=>{saved.push(a);const r={_id:'lvcc-1',serialNumber:a.serialNumber,itemType:a.itemType,currentStage:'Build',isComplete:false,buildPct:0,testPct:0,packagingPct:0,qaReleasePct:0,sapReleasePct:0};lvcc=[r];return{record:{id:r._id,serialNumber:r.serialNumber}};}};
 export const api={remProgressActions:{getDetail:'getDetail',updateProgress:'updateProgress',listEngineers:'listEngineers',createLvcc:'createLvcc',createAnalyzer:'createAnalyzer',listTaskNotes:'listTaskNotes',addTaskNote:'addTaskNote',acknowledgeTaskNote:'acknowledgeTaskNote'}};
 export const useAction=(name)=>actions[name];
-export function useRemCoreData(){const[,refresh]=useState(0);return{analyzers:[{_id:'unit-1',serialNumber:'SYNTHETIC-5600',analyzerType:'5600',currentStage:record.currentStage,isComplete:false,overallPct:null,daysInStage:null,slaDays:null,stageProgress:progress,...progress},visionExisting,...registered],lvccItems:lvcc,weeklyNotes:[],isLoading:false,error:null,refresh:async()=>refresh(x=>x+1)}};
+export function useRemCoreData(){const[,refresh]=useState(0);return{analyzers:[{_id:'unit-1',serialNumber:'SYNTHETIC-5600',analyzerType:'5600',currentStage:record.currentStage,isComplete:false,overallPct:null,daysInStage:null,slaDays:null,progressUpdatedAt:record.updatedAt,progressEngineerName:record.engineerName,stageProgress:progress,...progress},visionExisting,...registered],lvccItems:lvcc,weeklyNotes:[],isLoading:false,error:null,refresh:async()=>refresh(x=>x+1)}};
 export function RemOperationalRecords(){return <p>Source review records</p>}
 `);
 await build({root:dir,configFile:false,logLevel:'warn',plugins:[{name:'mock-rem-boundaries',enforce:'pre',resolveId(source){if(source==='convex/react'||source.endsWith('/_generated/api')||source.endsWith('/hooks/useRemCoreData')||source.endsWith('/RemOperationalRecords')||source==='./RemOperationalRecords')return path.join(dir,'mock.tsx');}},react(),tailwind()],resolve:{alias:{'@':path.join(root,'src')}},build:{outDir:path.join(dir,'dist'),emptyOutDir:true}});
@@ -62,7 +62,15 @@ try{
   const requests=await page.evaluate(()=>window.__remTest.saved);assert.equal(requests.length,2);assert.equal(requests[0].correlationId,requests[1].correlationId);assert.equal(requests[0].progress.servicePct,50);assert.equal(requests[0].progress.procurementPct,100);assert.equal(requests[0].progress.cleaningPct,100);
   assert.equal(await modal.getByRole('combobox',{name:'Engineer',exact:true}).inputValue(),'');
   await page.screenshot({path:path.join(artifacts,`progress-${width}.png`),fullPage:true});
-  await page.keyboard.press('Escape');await page.getByRole('button',{name:'Kanban',exact:true}).click();
+  await page.keyboard.press('Escape');
+  // Every unit shows when it last changed, in both views, and the board shows the newest change.
+  const card=()=>page.getByRole('button',{name:/SYNTHETIC-5600.*Open progress/});
+  assert.match(await card().innerText(),/Updated Sep 17, 2026.*\n?.*Last engineer: Test Engineer/s);
+  assert.equal(await card().locator('time').getAttribute('datetime'),'2026-09-17T12:00:00Z');
+  await page.getByText(/^Latest update: Sep 17, 2026/).waitFor();
+  await page.screenshot({path:path.join(artifacts,`tracker-times-${width}.png`)});
+  await page.getByRole('button',{name:'Kanban',exact:true}).click();
+  assert.match(await card().innerText(),/Updated Sep 17, 2026/);
   await page.getByRole('button',{name:/SYNTHETIC-5600.*Open progress/}).click();await modal.getByRole('combobox',{name:'Engineer',exact:true}).waitFor();assert.equal(await modal.getByRole('spinbutton',{name:'Service percentage',exact:true}).inputValue(),'50');
   await modal.getByRole('combobox',{name:'Engineer',exact:true}).selectOption('engineer-1');await modal.getByRole('spinbutton',{name:'Service percentage',exact:true}).fill('75');await page.evaluate(()=>window.__remTest.conflict=true);await modal.getByRole('button',{name:'Save progress',exact:true}).click();await modal.getByRole('alert').filter({hasText:'revision conflict'}).waitFor();assert.equal(await modal.getByRole('spinbutton',{name:'Service percentage',exact:true}).inputValue(),'75');
   await modal.getByRole('button',{name:'Reload latest record and discard draft'}).click();assert.equal(await modal.getByRole('spinbutton',{name:'Service percentage',exact:true}).inputValue(),'50');
@@ -75,7 +83,7 @@ try{
   await page.getByRole('button',{name:'VISION',exact:true}).click();
   assert.equal(await page.getByRole('button',{name:'Kanban',exact:true}).getAttribute('aria-pressed'),'true');
   assert.equal(await page.getByRole('button',{name:/SYNTHETIC-5600.*Open progress/}).count(),0);
-  await page.getByRole('button',{name:/SYNTHETIC-VISION.*Open progress/}).waitFor();
+  assert.match(await page.getByRole('button',{name:/SYNTHETIC-VISION.*Open progress/}).innerText(),/No updates recorded yet/);
   const productBox=await page.getByRole('button',{name:'VISION',exact:true}).boundingBox();
   const viewBox=await page.getByRole('button',{name:'Tracker',exact:true}).boundingBox();
   assert.ok(viewBox.y>=productBox.y+productBox.height-1 || viewBox.x>=productBox.x+productBox.width,'Product/view controls overlap');
