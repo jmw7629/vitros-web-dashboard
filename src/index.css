@@ -318,3 +318,56 @@
     inset 0 1px rgba(255, 255, 255, 0.06),
     inset 0 -1px rgba(0, 0, 0, 0.2);
 }
+
+/* REM workspace: hairlines and space instead of boxes inside boxes. */
+.rw-sub { color: var(--v-textSecondary, #94a3b8); }
+.rw-warn { color: var(--v-warning, #eb9c26); }
+.rw-rule { border-color: var(--v-cardBorder, #1e293b); }
+.rw-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem;
+  min-height: 2rem; padding: 0 0.625rem; border-radius: 0.375rem;
+  font-size: 0.8125rem; font-weight: 500; white-space: nowrap; cursor: default;
+}
+.rw-btn svg { width: 1rem; height: 1rem; }
+.rw-btn:hover:not(:disabled), .rw-btn[data-state="open"], .rw-row:hover, .rw-stage:hover { background: color-mix(in srgb, var(--v-textSecondary, #94a3b8) 14%, transparent); }
+.rw-btn:disabled { opacity: 0.4; }
+.rw-btn[aria-pressed="true"] { background: color-mix(in srgb, var(--v-accentBlue, #6366f1) 24%, transparent); }
+.rw-btn:focus-visible, .rw-unit:focus-visible, .rw-stage:focus-visible, .rw-note:focus-visible, .rw-head:focus-visible { outline: 2px solid var(--v-accentBlue, #6366f1); outline-offset: 1px; }
+.rw-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 2px; border-radius: 0.5rem; background: color-mix(in srgb, var(--v-textSecondary, #94a3b8) 12%, transparent); }
+.rw-field { min-height: 2rem; border-radius: 0.375rem; padding: 0 0.625rem; font-size: 0.8125rem; color: inherit; background: color-mix(in srgb, var(--v-textSecondary, #94a3b8) 12%, transparent); }
+.rw-field option { color: #0f172a; }
+.rw-card { border-radius: 0.625rem; background: var(--v-cardBg, #1a2035); }
+.rw-unit { position: relative; border-radius: 0.625rem; cursor: default; user-select: none; -webkit-user-select: none; }
+.rw-card[data-selected="true"] { box-shadow: 0 0 0 2px var(--v-accentBlue, #6366f1); }
+.rw-row[data-selected="true"], .rw-row[data-selected="true"]:hover { background: color-mix(in srgb, var(--v-accentBlue, #6366f1) 26%, transparent); }
+.rw-column[data-drop="true"] { background: color-mix(in srgb, var(--v-accentBlue, #6366f1) 14%, transparent); }
+.rw-note { display: inline-flex; align-items: center; min-height: 1.75rem; padding: 0 0.5rem; border-radius: 0.375rem; font-size: 0.75rem; font-weight: 600; color: var(--v-warning, #eb9c26); background: color-mix(in srgb, var(--v-warning, #eb9c26) 13%, transparent); }
+.rw-segment { display: block; flex: 1; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--v-textSecondary, #94a3b8) 28%, transparent); }
+.rw-segment[data-reported="false"] { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v-textSecondary, #94a3b8) 40%, transparent); }
+.rw-segment > span { display: block; height: 100%; background: var(--v-accentBlue, #6366f1); }
+.rw-segment[data-done="true"] > span { background: var(--v-statusOk, #12a573); }
+@media (pointer: coarse) {
+  .rw-btn, .rw-field, .rw-note { min-height: 2.75rem; }
+}
+
+.rem-print { display: none; }
+@media print {
+  :root {
+    --v-pageBg: #fff !important; --v-cardBg: #fff !important; --v-cardBorder: #cbd5e1 !important;
+    --v-textPrimary: #000 !important; --v-textSecondary: #334155 !important; --v-textMuted: #475569 !important;
+  }
+  html.rem-printing body { overflow: visible !important; background: #fff !important; }
+  html.rem-printing body > *:not(.rem-print) { display: none !important; }
+  .rem-print { display: block; color: #000; font-size: 9.5pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .rem-print h1 { font-size: 18pt; font-weight: 700; margin-bottom: 2pt; }
+  .rem-print table { color: #000; font-size: inherit; width: 100%; border-collapse: collapse; margin-top: 10pt; }
+  .rem-print thead { display: table-header-group; }
+  .rem-print tr { break-inside: avoid; }
+  .rem-print th, .rem-print td { text-align: left; padding: 4pt 6pt 4pt 0; border-bottom: 0.5pt solid #cbd5e1; vertical-align: middle; }
+  .rem-print dl { display: grid; grid-template-columns: 9rem 1fr; gap: 3pt 8pt; margin-top: 10pt; }
+  .rem-print dt { color: #475569; }
+  .rem-print-bar { width: 35%; }
+  .rem-print-foot { margin-top: 10pt; color: #475569; font-size: 8pt; }
+  .rem-print-sheet { break-after: page; }
+  .rem-print-sheet:last-child { break-after: auto; }
+}

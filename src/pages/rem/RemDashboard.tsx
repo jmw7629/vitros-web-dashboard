@@ -1,6 +1,8 @@
 import { useRemInspection, RemInfoCard } from "../../components/vitros/RemDataDialog";
 import { useMemo } from "react";
 import { useConfig } from "../../hooks/useConfig";
+import { Boxes, CircleCheck, ClipboardList, Hammer, Wrench } from "lucide-react";
+import { RemPageHeader, RemQuietList } from "../../components/vitros/RemPage";
 import { WebCard, DashCard, ProgressBar, theme } from "../../components/vitros/SharedComponents";
 import { useRemCoreData } from "../../hooks/useRemCoreData";
 import type { RemProgressChartConfig } from "../../lib/configRegistry";
@@ -43,27 +45,24 @@ export function RemDashboard() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl font-bold" style={{ color: theme.textPrimary }}>REM Dashboard</h2>
-        <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: unavailable ? theme.statusOut : theme.statusOk }}>
-          {unavailable ? "Unavailable" : data.isLoading ? "Loading live data" : "Live Supabase"}
-        </span>
-      </div>
+      <RemPageHeader title="REM Dashboard" units={[...data.analyzers, ...data.lvccItems]} />
+      {data.isLoading && <p role="status" className="rw-sub text-sm">Loading REM records…</p>}
 
       {unavailable && (
         <WebCard className="p-4">
           <div className="text-sm font-bold" style={{ color: theme.statusOut }}>REM dashboard unavailable</div>
           <div className="mt-1 text-xs" style={{ color: theme.textSecondary }}>Current REM records could not be read. Retry to load the latest source.</div>
-          <button type="button" onClick={() => void data.refresh()} className="mt-3 px-3 py-1.5 rounded-lg text-xs font-bold" style={{ color: theme.textPrimary, border: `1px solid ${theme.cardBorder}` }}>Retry authoritative read</button>
+          <button type="button" onClick={() => void data.refresh()} className="mt-3 px-3 py-1.5 rounded-lg text-xs font-bold" style={{ color: theme.textPrimary, border: `1px solid ${theme.cardBorder}` }}>Retry</button>
         </WebCard>
       )}
 
       <div className="grid grid-cols-3 gap-3">
-        <DashCard onClick={() => inspect("TOTAL", data.analyzers)} label="TOTAL" value={total} icon="🔬" color={progressColor} />
-        <DashCard onClick={() => inspect("COMPLETED", data.analyzers.filter(a => a.isComplete))} label="COMPLETED" value={completed} icon="✅" color={theme.statusOk} />
-        <DashCard onClick={() => inspect("IN PROGRESS", data.analyzers.filter(a => !a.isComplete))} label="IN PROGRESS" value={active} icon="🔧" color="#f59e0b" />
+        <DashCard onClick={() => inspect("Total", data.analyzers)} label="Total" value={total} icon={<Boxes />} color={progressColor} />
+        <DashCard onClick={() => inspect("Completed", data.analyzers.filter(a => a.isComplete))} label="Completed" value={completed} icon={<CircleCheck />} color={theme.statusOk} />
+        <DashCard onClick={() => inspect("In progress", data.analyzers.filter(a => !a.isComplete))} label="In progress" value={active} icon={<Wrench />} color="#f59e0b" />
       </div>
 
+      <div className="grid lg:grid-cols-2 gap-x-10 gap-y-4">
       {showProgress && (
         <RemInfoCard title="Analyzer types" data={data.analyzers} className="p-4">
           <h3 className="text-sm font-bold mb-3" style={{ color: theme.textPrimary }}>By Analyzer Type</h3>
@@ -95,11 +94,13 @@ export function RemDashboard() {
           </button>
         ))}
       </RemInfoCard>
+      </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <DashCard onClick={() => inspect("LVCC TOTAL", data.lvccItems)} label="LVCC TOTAL" value={lvccTotal} icon="📋" color="#8b5cf6" />
-        <DashCard onClick={() => inspect("LVCC ACTIVE", data.lvccItems.filter(a => !a.isComplete))} label="LVCC ACTIVE" value={lvccActive} icon="⚡" color="#f59e0b" />
+        <DashCard onClick={() => inspect("LVCC total", data.lvccItems)} label="LVCC total" value={lvccTotal} icon={<ClipboardList />} color="#8b5cf6" />
+        <DashCard onClick={() => inspect("LVCC active", data.lvccItems.filter(a => !a.isComplete))} label="LVCC active" value={lvccActive} icon={<Hammer />} color="#f59e0b" />
       </div>
+      <RemQuietList units={[...data.analyzers, ...data.lvccItems]} onOpen={unit => inspect(unit.serialNumber, [unit])} />
       {dialog}
     </div>
   );

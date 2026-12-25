@@ -1,5 +1,7 @@
 import { useRemInspection, RemInfoCard } from "../../components/vitros/RemDataDialog";
 import { useMemo } from "react";
+import { CircleCheck, TrendingUp, TriangleAlert, Wrench } from "lucide-react";
+import { RemPageHeader, RemQuietList } from "../../components/vitros/RemPage";
 import { WebCard, DashCard, theme } from "../../components/vitros/SharedComponents";
 import { useRemCoreData } from "../../hooks/useRemCoreData";
 
@@ -30,35 +32,27 @@ export function MorningSnapshot() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold" style={{ color: theme.textPrimary }}>☀️ Morning Snapshot</h2>
-          <p className="text-sm mt-0.5" style={{ color: theme.textSecondary }}>
-            {new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
-          </p>
-        </div>
-        {!data.isLoading && !data.error && <span className="text-[10px] font-bold" style={{ color: theme.statusOk }}>LIVE · SUPABASE</span>}
-      </div>
+      <RemPageHeader title="Morning Snapshot" units={data.analyzers} description={new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })} />
 
       {data.error && (
         <WebCard className="p-4">
           <div className="text-sm font-bold" style={{ color: theme.statusOut }}>REM morning snapshot unavailable</div>
-          <div className="mt-1 text-xs" style={{ color: theme.textSecondary }}>The authoritative REM service could not be read. Date-based completion estimates are not fabricated from missing fields.</div>
+          <div className="mt-1 text-xs" style={{ color: theme.textSecondary }}>REM records could not be read. Retry to load them.</div>
           <button type="button" onClick={() => void data.refresh()} className="mt-3 px-3 py-1.5 rounded-lg text-xs font-bold" style={{ color: theme.textPrimary, border: `1px solid ${theme.cardBorder}` }}>Retry</button>
         </WebCard>
       )}
 
       <div className="grid grid-cols-2 gap-3">
-        <DashCard onClick={() => inspect("ACTIVE WIP", activeAnalyzers)} label="ACTIVE WIP" value={active} subtitle="in progress" icon="🔧" color="#f59e0b" />
-        <DashCard onClick={() => inspect("COMPLETED", data.analyzers.filter(a => a.isComplete))} label="COMPLETED" value={completed} subtitle="authoritative total" icon="✅" color={theme.statusOk} />
-        <DashCard onClick={() => inspect("AVG PROGRESS", activeAnalyzers)} label="AVG PROGRESS" value={averageProgress} subtitle={`${withProgress.length} of ${active} have full progress`} icon="📈" color="#8b5cf6" />
-        <DashCard onClick={() => inspect("SLA ATTENTION", slaRows)} label="SLA ATTENTION" value={withSla.length ? slaAttention : "Unreported"} subtitle={`${withSla.length} of ${active} have SLA data`} icon="⚠️" color={slaAttention > 0 ? theme.statusOut : theme.statusOk} />
+        <DashCard onClick={() => inspect("Active WIP", activeAnalyzers)} label="Active WIP" value={active} subtitle="in progress" icon={<Wrench />} color="#f59e0b" />
+        <DashCard onClick={() => inspect("Completed", data.analyzers.filter(a => a.isComplete))} label="Completed" value={completed} subtitle="all recorded" icon={<CircleCheck />} color={theme.statusOk} />
+        <DashCard onClick={() => inspect("Average progress", activeAnalyzers)} label="Average progress" value={averageProgress} subtitle={`${withProgress.length} of ${active} have full progress`} icon={<TrendingUp />} color="#8b5cf6" />
+        <DashCard onClick={() => inspect("SLA attention", slaRows)} label="SLA attention" value={withSla.length ? slaAttention : "Unreported"} subtitle={`${withSla.length} of ${active} have SLA data`} icon={<TriangleAlert />} color={slaAttention > 0 ? theme.statusOut : theme.statusOk} />
       </div>
 
       <RemInfoCard title="Active by stage" data={activeAnalyzers} className="p-4">
         <h3 className="text-sm font-bold mb-3" style={{ color: theme.textPrimary }}>Active by Stage</h3>
         {data.isLoading ? (
-          <div className="py-6 text-center text-sm" style={{ color: theme.textSecondary }}>Loading authoritative REM WIP…</div>
+          <div className="py-6 text-center text-sm" style={{ color: theme.textSecondary }}>Loading REM records…</div>
         ) : !data.error && stages.length === 0 ? (
           <div className="py-6 text-center text-sm" style={{ color: theme.textSecondary }}>No active REM work in progress.</div>
         ) : !data.error ? stages.map(([stage, count]) => (
@@ -68,6 +62,7 @@ export function MorningSnapshot() {
           </button>
         )) : null}
       </RemInfoCard>
+      {!data.error && !data.isLoading && <RemQuietList units={activeAnalyzers} onOpen={unit => inspect(unit.serialNumber, [unit])} />}
       {dialog}
     </div>
   );

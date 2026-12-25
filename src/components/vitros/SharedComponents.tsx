@@ -63,31 +63,28 @@ interface DashCardProps {
 }
 
 export function DashCard({ label, value, subtitle, icon, color, bgTint, onClick }: DashCardProps) {
+  const Tag = onClick ? "button" : "div";
   return (
-    <div
-      onClick={onClick}
+    <Tag
+      {...(onClick ? { type: "button" as const, onClick } : {})}
       className={cn(
-        "rounded-2xl p-4 flex flex-col gap-1.5 relative overflow-hidden",
-        onClick && "cursor-pointer active:scale-[0.98] transition-transform"
+        "flex w-full min-w-0 flex-col items-start gap-1 border-t py-3 text-left",
+        bgTint && "rounded-lg border-t-0 px-3",
+        onClick && "rounded-b-lg transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-indigo-400"
       )}
-      style={{ backgroundColor: bgTint || theme.cardBg, border: `1px solid ${theme.cardBorder}` }}
+      style={{ backgroundColor: bgTint, borderColor: theme.cardBorder }}
     >
-      <div className="flex items-start justify-between">
-        <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: theme.textSecondary }}>
-          {label}
-        </span>
-        <div className="w-9 h-9 rounded-xl flex items-center justify-center"
-          style={{ backgroundColor: `${color}22` }}>
-          <span className="text-lg" style={{ color }}>{icon}</span>
-        </div>
-      </div>
-      <span className="text-[32px] font-black leading-none tracking-tight" style={{ color: theme.textPrimary }}>
+      <span className="flex max-w-full items-center gap-1.5 text-xs font-medium" style={{ color: theme.textSecondary }}>
+        <span className="flex shrink-0 text-sm [&_svg]:size-4" style={{ color }} aria-hidden="true">{icon}</span>
+        {label}
+      </span>
+      <span className="max-w-full break-words text-[28px] font-semibold leading-none tracking-tight tabular-nums" style={{ color: theme.textPrimary }}>
         {typeof value === "number" ? value.toLocaleString() : value}
       </span>
       {subtitle && (
-        <span className="text-[11px] font-medium" style={{ color: theme.textSecondary }}>{subtitle}</span>
+        <span className="text-xs" style={{ color: theme.textSecondary }}>{subtitle}</span>
       )}
-    </div>
+    </Tag>
   );
 }
 
@@ -171,8 +168,8 @@ export function WebCard({ children, className, style, onClick }: {
   onClick?: React.MouseEventHandler<HTMLDivElement>;
 }) {
   return (
-    <div onClick={onClick} className={cn("rounded-2xl", className)}
-      style={{ backgroundColor: theme.cardBg, border: `1px solid ${theme.cardBorder}`, ...style }}>
+    <div onClick={onClick} className={cn("rounded-xl", className)}
+      style={{ backgroundColor: theme.cardBg, ...style }}>
       {children}
     </div>
   );
