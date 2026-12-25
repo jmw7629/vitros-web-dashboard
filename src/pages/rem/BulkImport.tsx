@@ -5,9 +5,12 @@ import { useSearchParams } from "react-router-dom";
 import type { Id } from "../../../convex/_generated/dataModel";
 import * as XLSX from "xlsx";
 import { api } from "../../../convex/_generated/api";
+import { IntegratedBomImport } from "../../components/vitros/IntegratedBomImport";
 import { WebCard, theme } from "../../components/vitros/SharedComponents";
 import { useRemCoreData } from "../../hooks/useRemCoreData";
 import { useRemPlanningData } from "../../hooks/useRemPlanningData";
+import { useRole } from "../../hooks/useRole";
+import { isIntegratedBom } from "../../lib/bomMasterImport";
 import { parseRemOperationalWorkbook } from "../../lib/remOperationalWorkbook";
 import { uploadRemOperationalRecords } from "../../lib/remOperationalUpload";
 import {
@@ -59,7 +62,10 @@ function sectionSummary(result: ImportResult) {
 export function BulkImport() {
   const core = useRemCoreData();
   const planning = useRemPlanningData();
+  const { role } = useRole();
   const inputRef = useRef<HTMLInputElement>(null);
+  // The Integrated BOM is also accepted here and handed to the stocking-plan and kit importers.
+  const [bomFile, setBomFile] = useState<File | null>(null);
   const applyWorkbookImport = useAction(api.remWorkbookActions.applyAuthoritativeWorkbookImport);
   const beginOperationalImport = useAction(api.remOperationalImportActions.beginOperationalImport);
   const stageOperationalImport = useAction(api.remOperationalImportActions.stageOperationalImport);
@@ -78,6 +84,7 @@ export function BulkImport() {
     setBusy(true);
     setMessage(null);
     setPreview(null);
+    setBomFile(null);
     setProgress("Reading and validating workbook…");
     try {
       const lower = file.name.toLowerCase();
@@ -89,6 +96,11 @@ export function BulkImport() {
       const buffer = await file.arrayBuffer();
       const fileHash = await sha256Hex(buffer);
       const workbook = XLSX.read(buffer, { type: "array", cellDates: true });
+      if (isIntegratedBom(workbook.SheetNames)) {
+        if (role !== "superuser") throw new Error("This is the Integrated BOM. Only a Superuser can import it.");
+        setBomFile(file);
+        return;
+      }
       const parsed = parseAuthoritativeRemWorkbook(file.name, fileHash, workbook);
       const operational = parseRemOperationalWorkbook(workbook, parsed.planYear);
       const importedSheets = [...new Set([...parsed.importedSheets, ...operational.importedSheets])];
@@ -205,7 +217,7 @@ export function BulkImport() {
       <div>
         <h2 className="text-xl font-bold" style={{ color: theme.textPrimary }}>📥 REM Bulk Import</h2>
         <p className="text-sm mt-0.5" style={{ color: theme.textSecondary }}>
-          Import the recurring production workbook. Internal workbook structure is authoritative; the filename may change.
+          Import the recurring production workbook. Internal workbook structure is authoritative; the filename may change. The Integrated BOM is accepted here too.
         </p>
         {intakeDoc && <p className="text-xs mt-1" style={{ color: theme.textMuted }}>Emailed workbook: {intakeDoc.filename} from {intakeDoc.fromAddress || "unknown sender"}</p>}
       </div>
@@ -250,6 +262,8 @@ export function BulkImport() {
           </div>
         </WebCard>
       )}
+
+      {bomFile && <IntegratedBomImport key={`${bomFile.name}:${bomFile.lastModified}`} file={bomFile} />}
 
       {preview && (
         <WebCard className="p-4">

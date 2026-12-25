@@ -1,5 +1,5 @@
 import { useAction } from "convex/react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Kit } from "../../hooks/useConvexData";
 import { diffKit, nextKitRevision, parseKitSheets, type KitSheet } from "../../lib/bomMasterImport";
@@ -11,7 +11,7 @@ type Plan = { sheet: KitSheet; kitId: string };
 const guessKit = (kits: Kit[], model: string) =>
   kits.find(k => [k.name, k.kitId, k.basePartNumber].some(v => v.includes(model)))?._id ?? "";
 
-export function KitBomImportDialog({ kits, onDone, onClose }: { kits: Kit[]; onDone: () => unknown; onClose: () => void }) {
+export function KitBomImportDialog({ kits, onDone, onClose, initialFile }: { kits: Kit[]; onDone: () => unknown; onClose: () => void; initialFile?: File }) {
   const replace = useAction(api.kitActions.replaceComponents);
   const [plans, setPlans] = useState<Plan[]>([]);
   const [fileName, setFileName] = useState("");
@@ -29,6 +29,14 @@ export function KitBomImportDialog({ kits, onDone, onClose }: { kits: Kit[]; onD
       setFileName(file.name); runId.current = crypto.randomUUID();
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to read workbook"); }
   };
+
+  // A file already chosen on another screen (REM Bulk Import) is read straight away.
+  const loadedInitial = useRef(false);
+  useEffect(() => {
+    if (!initialFile || loadedInitial.current) return;
+    loadedInitial.current = true;
+    void load(initialFile);
+  });
 
   const apply = async () => {
     setBusy(true); setError("");
@@ -60,7 +68,7 @@ export function KitBomImportDialog({ kits, onDone, onClose }: { kits: Kit[]; onD
         <DialogTitle>Update kits from BOM required parts</DialogTitle>
         <DialogDescription>Reads the 3600 / 5600 / 7600 Required sheets. Each kit's parts list is replaced with the sheet's (Wet, Dry, Shared and Final Line sections kept as separate lines). Review the differences, then apply. Every change is versioned and audited.</DialogDescription>
       </DialogHeader>
-      <label className="block text-sm font-semibold">Integrated BOM workbook (.xlsx)
+      <label className="block text-sm font-semibold">{initialFile ? `Using ${fileName || initialFile.name}. Choose a different workbook (.xlsx)` : "Integrated BOM workbook (.xlsx)"}
         <input type="file" accept=".xlsx,.xlsm,.xls" disabled={busy} className="block mt-1 text-sm" onChange={e => { const f = e.target.files?.[0]; if (f) void load(f); }} />
       </label>
       {error && <p role="alert" className="rounded-lg border border-red-500 p-3 text-sm">{error}</p>}

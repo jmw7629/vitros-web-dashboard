@@ -368,6 +368,21 @@ run("missing progress and order are not invented; later hidden WIP is selected",
  let rejected=false;try{parseAuthoritativeRemWorkbook('x.xlsx','hash',wb);}catch{rejected=true;}assert(rejected,'ambiguous current source must not be guessed');
 });
 
+const renameSummary = (wb, next) => {
+ const at=wb.SheetNames.indexOf('2025 Summary'); const sheet=wb.Sheets['2025 Summary']; delete wb.Sheets['2025 Summary'];
+ if(next){wb.SheetNames[at]=next;wb.Sheets[next]=sheet;} else wb.SheetNames.splice(at,1);
+};
+run("year is recovered from a renamed summary tab or unanimous quarter labels, never guessed", () => {
+ const renamed=makeBaseWorkbook();renameSummary(renamed,'Summary - 2025');
+ equal(parseAuthoritativeRemWorkbook('x.xlsx','h',renamed).planYear,2025,'renamed summary');
+ const quarters=makeBaseWorkbook();renameSummary(quarters,null);
+ XLSX.utils.book_append_sheet(quarters,XLSX.utils.aoa_to_sheet([['Row Labels'],['2025 Q1'],['2025 Q2']]),'Production Summary');
+ equal(parseAuthoritativeRemWorkbook('x.xlsx','h',quarters).planYear,2025,'quarter labels');
+ quarters.Sheets['Production Summary'].A3={t:'s',v:'2026 Q1'};
+ const none=makeBaseWorkbook();renameSummary(none,null);
+ for(const wb of [quarters,none]){let rejected=false;try{parseAuthoritativeRemWorkbook('2025.xlsx','h',wb);}catch(e){rejected=/year could not/.test(e.message);}assert(rejected,'conflicting or absent year must be rejected');}
+});
+
 console.log(`\n=== Results: ${passed} passed, ${failed} failed ===`);
 if(failed>0) process.exit(1);
 console.log("REM_WORKBOOK_PARSER_ACCEPTANCE=PASS");
