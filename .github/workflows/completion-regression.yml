@@ -71,6 +71,7 @@ jobs:
         run: |
           node scripts/rem-progress-browser-check.mjs
           node scripts/rem-task-notes-browser-check.mjs
+          node scripts/rem-workspace-browser-check.mjs
       - name: Digital DHR native browser reload and lost-response recovery
         env:
           DHR_BROWSER_ARTIFACT_DIR: .verification/dhr-browser

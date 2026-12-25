@@ -65,3 +65,10 @@
 - "REM workbook year could not be established" on `/rem/import` came from choosing the Integrated BOM there. The screen now recognizes a BOM (`isIntegratedBom`) and opens the stocking-plan and kit reviews via `IntegratedBomImport`; REM pages themselves must not import `useConvexData` (CI check).
 - Year detection falls back to a renamed summary tab, then unanimous "2026 Q1" labels in summary tabs. Never the filename; conflicting evidence is rejected.
 - Business rule: a part with no model recorded is a 5600 (`effectiveModels` in `src/lib/partMetadata.ts`). The BOM import writes it; displays, search and CSV apply it to blanks.
+
+## 2026-12-25 — REM workspace (desktop-style board)
+- Board rules (sorting, quiet units, CSV, filters) live in `src/lib/remBoard.ts`, not in components. "Quiet" means an active unit with no recorded change for `QUIET_DAYS`; it is not an SLA. Workbook imports also move `progress_updated_at`, and nothing increments `days_in_stage`, so true time-in-stage needs stage-change history from the backend.
+- Interaction: mouse click selects, double-click edits, Space previews; touch taps preview; kiosk, Enter and assistive tech open directly. Dropping a card only drafts a move: an engineer must still be chosen and the update saved.
+- Print through `usePrintDocument` (portal plus `html.rem-printing`); page-level `window.print()` relies on the `@media print` palette override.
+- Visual rule from the owner: not boxy. Use hairlines and space; `WebCard` has no outline, `DashCard` is a flat figure. Do not nest filled panels.
+- Playwright screenshots dismiss an open Radix context menu; reopen it before clicking an item.

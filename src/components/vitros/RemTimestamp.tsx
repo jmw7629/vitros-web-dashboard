@@ -1,3 +1,5 @@
+import { QUIET_DAYS, relativeAge } from "../../lib/remBoard";
+
 /** Date and time in the viewer's own timezone, with the year so old records are unambiguous. */
 export function remStamp(value: string): string | null {
   const at = new Date(value);
@@ -15,16 +17,24 @@ export function latestUpdate(rows: { progressUpdatedAt?: string | null }[]): str
   return latest;
 }
 
+/** "6 d ago", in the warning color once an active unit has gone quiet. */
+export function RemAge({ updatedAt, quiet = false }: { updatedAt?: string | null; quiet?: boolean }) {
+  const age = relativeAge(updatedAt);
+  return age ? <span className={quiet ? "rw-warn font-semibold" : "rw-sub"} title={quiet ? `No update for ${QUIET_DAYS} days or more` : undefined}>{age}</span> : null;
+}
+
 /**
  * When a unit's record last changed. Workbook imports also move this time, so the
  * engineer is labelled separately instead of being credited with the change.
  */
-export function RemTimestamp({ updatedAt, engineer }: { updatedAt?: string | null; engineer?: string | null }) {
+export function RemTimestamp({ updatedAt, engineer, quiet }: { updatedAt?: string | null; engineer?: string | null; quiet?: boolean }) {
   const text = updatedAt ? remStamp(updatedAt) : null;
   return (
-    <div className="text-xs text-slate-400 mt-2">
-      {text && updatedAt ? <>Updated <time dateTime={updatedAt}>{text}</time></> : "No updates recorded yet"}
+    <span className="rw-sub block text-xs leading-5">
+      {text && updatedAt
+        ? <span className="flex flex-wrap justify-between gap-x-2"><span>Updated <time dateTime={updatedAt}>{text}</time></span><RemAge updatedAt={updatedAt} quiet={quiet} /></span>
+        : "No updates recorded yet"}
       {engineer && <span className="block">Last engineer: {engineer}</span>}
-    </div>
+    </span>
   );
 }
