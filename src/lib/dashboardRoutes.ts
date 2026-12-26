@@ -57,6 +57,7 @@ function isKnownRoute(route: string): boolean {
     "/rem/morning-snapshot",
     "/rem/kanban",
     "/rem/gantt",
+    "/rem/whiteboard",
     "/rem/kiosk",
     "/rem/analyzers",
     "/rem/vision",
@@ -152,6 +153,7 @@ const VIEWER_BLOCKED = new Set<string>([
   "/rem/kiosk",
   "/rem/kanban",
   "/rem/gantt",
+  "/rem/whiteboard",
   "/rem/staff",
   "/rem/notes",
 ]);

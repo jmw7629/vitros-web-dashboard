@@ -7,6 +7,7 @@ import { useTheme } from "../contexts/ThemeContext";
 import { useConfig } from "../hooks/useConfig";
 import { Menu } from "lucide-react";
 import { InstallAppBanner } from "./InstallAppBanner";
+import { PageErrorBoundary } from "./PageErrorBoundary";
 
 /** Boards that use the full window instead of the reading width. */
 const WIDE_ROUTES = new Set(["/rem/kanban"]);
@@ -60,7 +61,7 @@ export function VitrosLayout() {
           </div>
         ) : (
           <div className={`p-4 mx-auto ${WIDE_ROUTES.has(location.pathname) ? "max-w-[1800px]" : isRem ? "max-w-[1100px]" : "max-w-[800px]"}`}>
-            <Outlet />
+            <PageErrorBoundary key={location.pathname}><Outlet /></PageErrorBoundary>
           </div>
         )}
       </main>

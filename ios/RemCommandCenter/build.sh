@@ -20,6 +20,7 @@ echo "==> Building web app against $VITE_CONVEX_URL"
 cd "$REPO"
 if [ ! -d node_modules ]; then npm ci --no-audit --no-fund; fi
 npm run build
+node scripts/write-app-manifest.mjs dist
 
 echo "==> Embedding web build"
 find "$BUNDLE" -mindepth 1 ! -name .gitkeep -exec rm -rf {} +
