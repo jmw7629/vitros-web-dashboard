@@ -117,10 +117,10 @@ export function RoleLogin() {
 
           <div className="bg-white/[0.07] backdrop-blur-md rounded-2xl border border-white/10 p-8 shadow-2xl">
             <h2 className="text-xl font-semibold text-white text-center mb-2">
-              Daily login
+              Welcome
             </h2>
             <p className="text-sm text-slate-400 text-center mb-8">
-              {new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}. Sign in once each day to start.
+              Select your role to access the inventory system
             </p>
 
             <div className="space-y-4">

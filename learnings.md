@@ -78,7 +78,3 @@
 - A download is switched to only at launch or after 15 minutes away, and only with no dialog open and nothing typed. Two unconfirmed starts or an empty page reject the build and fall back to the one inside the app.
 - When the dashboard starts needing a new native feature, raise `minimumShell` in `scripts/write-app-manifest.mjs` and `WebUpdater.shellVersion` together, and ship the app first.
 - WKWebView ignores `window.print()` and blob downloads; both are bridged in `WebShell.swift`.
-
-## 2026-12-26 — Daily login
-- Everyone signs in once per calendar day per device (`src/lib/dailySignIn.ts`, enforced in `RoleProvider`). It is a browser rule, not a security boundary; a server-side session limit (`convexAuth({ session })`) would need a Convex deploy.
-- A new day never interrupts an open dialog or typed text. The sign-in day is recorded only after a sign-in succeeds.
