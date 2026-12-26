@@ -164,6 +164,7 @@ export const KNOWN_ROUTES = [
   "/rem/morning-snapshot",
   "/rem/kanban",
   "/rem/gantt",
+  "/rem/whiteboard",
   "/rem/kiosk",
   "/rem/analyzers",
   "/rem/vision",

@@ -4,7 +4,7 @@ import { useAuthActions } from "@convex-dev/auth/react";
 import { useRole } from "../hooks/useRole";
 import { useConfig } from "../hooks/useConfig";
 import { getRoleDefaultRoute, type RoleName } from "../lib/dashboardRoutes";
-import { Box, Shield, Wrench } from "lucide-react";
+import { Box, ClipboardList, Shield, Wrench } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../components/ui/dialog";
 
 export function RoleLogin() {
@@ -16,6 +16,7 @@ export function RoleLogin() {
   const superuserButtonRef = useRef<HTMLButtonElement>(null);
   const submissionPending = useRef(false);
   const [showEngineer, setShowEngineer] = useState(false);
+  const [toWhiteboard, setToWhiteboard] = useState(false);
   const [initials, setInitials] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState("");
@@ -23,16 +24,17 @@ export function RoleLogin() {
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const completeSignIn = (role: "engineer" | "superuser") => {
+  const completeSignIn = (role: "engineer" | "superuser", whiteboard = false) => {
     // This is only a presentation hint. useRole authorizes exclusively from the
     // authenticated server user returned by Convex Auth.
     setRole(role);
-    const target = getRoleDefaultRoute(role as RoleName, publishedValues);
+    const target = whiteboard ? "/rem/whiteboard" : getRoleDefaultRoute(role as RoleName, publishedValues);
     navigate(target);
   };
 
-  const handleEngineerClick = () => {
+  const handleEngineerClick = (whiteboard = false) => {
     if (submissionPending.current) return;
+    setToWhiteboard(whiteboard);
     setShowEngineer(true);
     setInitials("");
     setEngineerError("");
@@ -54,7 +56,7 @@ export function RoleLogin() {
       if (result?.signingIn !== true) throw new Error("Sign-in did not complete");
       setShowEngineer(false);
       setInitials("");
-      completeSignIn("engineer");
+      completeSignIn("engineer", toWhiteboard);
     } catch {
       setEngineerError("Unable to verify active employee initials. Please try again.");
     } finally {
@@ -150,7 +152,7 @@ export function RoleLogin() {
               <button
                 type="button"
                 ref={engineerButtonRef}
-                onClick={handleEngineerClick}
+                onClick={() => handleEngineerClick()}
                 disabled={isSubmitting}
                 aria-busy={isSubmitting && showEngineer}
                 aria-describedby={showEngineer && engineerError ? "engineer-login-error" : undefined}
@@ -171,6 +173,28 @@ export function RoleLogin() {
                   </svg>
                 </div>
               </button>
+
+              <button
+                type="button"
+                onClick={() => handleEngineerClick(true)}
+                disabled={isSubmitting}
+                className="w-full flex items-center gap-5 p-5 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-600/20 border border-amber-500/25 hover:from-amber-500/30 hover:to-orange-600/30 hover:border-amber-400/40 transition-all duration-200 group disabled:cursor-wait disabled:opacity-60"
+              >
+                <div className="w-14 h-14 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-200">
+                  <ClipboardList className="w-7 h-7 text-white" />
+                </div>
+                <div className="text-left flex-1">
+                  <p className="font-bold text-white text-lg">Whiteboard</p>
+                  <p className="text-sm text-amber-200/70">
+                    Engineers · Post today's update with your initials
+                  </p>
+                </div>
+                <div className="text-amber-400/50 group-hover:text-amber-300 transition-colors">
+                  <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
+                </div>
+              </button>
             </div>
           </div>
 
@@ -182,7 +206,7 @@ export function RoleLogin() {
                 onEscapeKeyDown={(event) => { if (submissionPending.current) event.preventDefault(); }}
                 onInteractOutside={(event) => { if (submissionPending.current) event.preventDefault(); }}
               >
-                <DialogTitle className="text-lg font-bold text-white mb-4">Enter Employee Initials</DialogTitle>
+                <DialogTitle className="text-lg font-bold text-white mb-4">{toWhiteboard ? "Whiteboard · Enter Your Initials" : "Enter Employee Initials"}</DialogTitle>
                 <DialogDescription className="text-sm text-slate-400 mb-4">Use the active initials registered in the employee directory.</DialogDescription>
                 <label htmlFor="engineer-initials" className="block text-sm text-slate-300 mb-2">Employee Initials</label>
                 <input

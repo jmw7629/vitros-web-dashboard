@@ -117,6 +117,28 @@ export default defineSchema({
     components: v.array(v.any()),
   }).index("by_kitId", ["kitId"]),
 
+  whiteboardEntries: defineTable({
+    userId: v.id("users"),
+    day: v.string(),
+    name: v.string(),
+    initials: v.string(),
+    focus: v.string(),
+    units: v.array(v.string()),
+    status: v.union(v.literal("on_track"), v.literal("blocked"), v.literal("done"), v.literal("out")),
+    revision: v.number(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  }).index("by_day", ["day"]).index("by_user_day", ["userId", "day"]),
+
+  whiteboardAudit: defineTable({
+    entryId: v.id("whiteboardEntries"),
+    actor: v.id("users"),
+    at: v.number(),
+    correlationId: v.string(),
+    before: v.optional(v.object({ focus: v.string(), units: v.array(v.string()), status: v.string(), revision: v.number() })),
+    after: v.object({ focus: v.string(), units: v.array(v.string()), status: v.string(), revision: v.number() }),
+  }).index("by_correlationId", ["correlationId"]).index("by_entry", ["entryId"]),
+
   employees: defineTable({
     name: v.string(),
     initials: v.string(),

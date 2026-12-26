@@ -26,6 +26,7 @@ import { RemDashboard } from "./pages/rem/RemDashboard";
 import { MorningSnapshot } from "./pages/rem/MorningSnapshot";
 import { KanbanBoard } from "./pages/rem/KanbanBoard";
 import { GanttTimeline } from "./pages/rem/GanttTimeline";
+import { Whiteboard } from "./pages/rem/Whiteboard";
 import { ProductionPlan } from "./pages/rem/ProductionPlan";
 import { FieldStatus } from "./pages/rem/FieldStatus";
 import { StaffTraining } from "./pages/rem/StaffTraining";
@@ -161,6 +162,7 @@ function App() {
               <GanttTimeline />
             </RoleGuard>
           } />
+          <Route path="/rem/whiteboard" element={<Whiteboard />} />
           {Object.entries(RETIRED_ROUTE_REDIRECTS).map(([from, to]) => <Route key={from} path={from} element={<Navigate to={to} replace />} />)}
           <Route path="/rem/production-plan" element={<ProductionPlan />} />
           <Route path="/rem/field-status" element={<FieldStatus />} />
