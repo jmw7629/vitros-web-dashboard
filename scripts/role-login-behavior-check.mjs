@@ -54,7 +54,7 @@ async function harness(publishedValues = new Map()) {
       requests.push({ provider, args, resolve: result => { timeline.push("auth-resolved"); resolve(result); }, reject });
     }) }) },
     "../hooks/useRole": { useRole: () => ({ setRole: role => { roleHints.push(role); timeline.push("role-hint"); } }) },
-    "lucide-react": { Box: Icon, Shield: Icon, Wrench: Icon },
+    "lucide-react": { Box: Icon, ClipboardList: Icon, Shield: Icon, Wrench: Icon },
     "../components/ui/dialog": { Dialog, DialogContent, DialogTitle, DialogDescription },
   };
   const exports = {};
