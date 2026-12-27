@@ -571,3 +571,58 @@ html[data-theme="dark"] .exec-canvas {
     radial-gradient(1100px 520px at 50% -12%, rgb(255 255 255 / 0.06), transparent 70%),
     radial-gradient(800px 420px at 100% 0%, rgb(200 161 101 / 0.07), transparent 70%);
 }
+
+/* Defined lines: every hairline and divider is visible against graphite. */
+html[data-theme="dark"] { --exec-edge: rgb(255 255 255 / 0.16); }
+html[data-theme="dark"] :is(.border, .border-t, .border-b, .border-l, .border-r, .divide-y > *) { border-color: var(--v-cardBorder, #3a3a3c); }
+
+/* Boxes hug their text, and a group of more than four becomes one scrolling line. */
+:is(.flex-wrap, .grid):has(> :is(button, a, label):nth-child(5)) {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 0.375rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+          mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+}
+:is(.flex-wrap, .grid):has(> :is(button, a, label):nth-child(5))::-webkit-scrollbar { display: none; }
+:is(.flex-wrap, .grid):has(> :is(button, a, label):nth-child(5)) > * {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  white-space: nowrap;
+  scroll-snap-align: start;
+}
+
+/* Objects stand free: icon tiles lose their box and become isometric, lit glyphs in their own hue. */
+.icon-3d.icon-3d {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--tw-gradient-from, var(--v-accentBlue, #0a84ff)) !important;
+  transform: perspective(160px) rotateX(18deg) rotateY(-22deg);
+  filter:
+    drop-shadow(0 1px 0 rgb(255 255 255 / 0.35))
+    drop-shadow(1px 2px 0 color-mix(in srgb, currentColor 55%, #000))
+    drop-shadow(0 6px 8px rgb(0 0 0 / 0.55))
+    drop-shadow(0 0 10px color-mix(in srgb, currentColor 45%, transparent));
+  animation: menu-glyph-shine 7s ease-in-out infinite;
+  transition: transform 220ms var(--exec-ease);
+}
+.icon-3d.icon-3d:hover, .group:hover .icon-3d.icon-3d { transform: perspective(160px) rotateX(10deg) rotateY(-12deg) translateY(-2px) scale(1.06); }
+.icon-3d.icon-3d svg { stroke-width: 2.25; }
+@media (prefers-reduced-motion: reduce) { .icon-3d.icon-3d { animation: none; } }
+.icon-3d.icon-3d :is(svg, span, i) { color: inherit !important; }
+.icon-3d.icon-3d svg { width: 2rem; height: 2rem; }
+.card-embossed .icon-3d.icon-3d svg { width: 1.375rem; height: 1.375rem; }
+/* The app mark on the sign-in screen floats too. */
+.exec-mark.rounded-\[22px\] {
+  background: none !important; box-shadow: none !important; color: #0a84ff;
+  transform: perspective(200px) rotateX(18deg) rotateY(-22deg);
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.4)) drop-shadow(2px 3px 0 #00408a) drop-shadow(0 10px 14px rgb(0 0 0 / 0.6)) drop-shadow(0 0 18px rgb(10 132 255 / 0.55));
+  animation: menu-glyph-shine 7s ease-in-out infinite;
+}
+.exec-mark.rounded-\[22px\] svg { width: 3.25rem; height: 3.25rem; color: inherit !important; }
