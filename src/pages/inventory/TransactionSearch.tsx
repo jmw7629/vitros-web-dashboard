@@ -99,7 +99,7 @@ export function TransactionSearch() {
             "Analyzer S/N": tx.analyzerSerial || "",
             "Qty Before": tx.qtyBefore,
             "Qty After": tx.qtyAfter,
-          })), "transactions-export.csv")} className="flex items-center gap-1 text-xs font-medium" style={{ color: "#6366f1" }}>
+          })), "transactions-export.csv")} className="flex items-center gap-1 text-xs font-medium" style={{ color: "#0a84ff" }}>
             <Download className="w-3 h-3" /> Export
           </button>
         </div>

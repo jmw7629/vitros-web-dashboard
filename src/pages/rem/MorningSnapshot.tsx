@@ -45,7 +45,7 @@ export function MorningSnapshot() {
       <div className="grid grid-cols-2 gap-3">
         <DashCard onClick={() => inspect("Active WIP", activeAnalyzers)} label="Active WIP" value={active} subtitle="in progress" icon={<Wrench />} color="#f59e0b" />
         <DashCard onClick={() => inspect("Completed", data.analyzers.filter(a => a.isComplete))} label="Completed" value={completed} subtitle="all recorded" icon={<CircleCheck />} color={theme.statusOk} />
-        <DashCard onClick={() => inspect("Average progress", activeAnalyzers)} label="Average progress" value={averageProgress} subtitle={`${withProgress.length} of ${active} have full progress`} icon={<TrendingUp />} color="#8b5cf6" />
+        <DashCard onClick={() => inspect("Average progress", activeAnalyzers)} label="Average progress" value={averageProgress} subtitle={`${withProgress.length} of ${active} have full progress`} icon={<TrendingUp />} color="#aeb5c1" />
         <DashCard onClick={() => inspect("SLA attention", slaRows)} label="SLA attention" value={withSla.length ? slaAttention : "Unreported"} subtitle={`${withSla.length} of ${active} have SLA data`} icon={<TriangleAlert />} color={slaAttention > 0 ? theme.statusOut : theme.statusOk} />
       </div>
 
@@ -58,7 +58,7 @@ export function MorningSnapshot() {
         ) : !data.error ? stages.map(([stage, count]) => (
           <button type="button" onClick={() => inspect(stage, activeAnalyzers.filter(a => a.currentStage === stage))} key={stage} className="w-full text-left flex items-center justify-between py-1.5 border-b last:border-0" style={{ borderColor: theme.cardBorder }}>
             <span className="text-sm" style={{ color: theme.textPrimary }}>{stage}</span>
-            <span className="text-sm font-bold" style={{ color: "#6366f1" }}>{count}</span>
+            <span className="text-sm font-bold" style={{ color: "#0a84ff" }}>{count}</span>
           </button>
         )) : null}
       </RemInfoCard>

@@ -213,15 +213,15 @@ export function Settings() {
           <h2 className="text-2xl font-bold">Settings</h2>
           <p className="mt-1 text-sm" style={{ color: theme.textSecondary }}>Manage dashboard views, people and system preferences.</p>
         </div>
-        <StatusBadge text={isAdmin ? "Superuser" : role || "Unknown"} color={isAdmin ? "#a855f7" : "#22c55e"} />
+        <StatusBadge text={isAdmin ? "Superuser" : role || "Unknown"} color={isAdmin ? "#c9cfd8" : "#30d158"} />
       </header>
-      <nav aria-label="Settings sections" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <nav aria-label="Settings sections" className="rw-seg !flex w-full overflow-x-auto sm:w-fit">
         {([
           ["views", "Dashboard views"], ["people", "People"],
           ["sap", "SAP settings"], ["system", "System"],
         ] as const).map(([key, label]) => <button key={key} type="button" aria-pressed={section === key} aria-controls={"settings-" + key} onClick={() => setSection(key)}
-          className="min-w-0 rounded-xl border px-3 py-3 text-sm font-semibold transition-colors"
-          style={{ borderColor: section === key ? "#818cf8" : theme.cardBorder, backgroundColor: section === key ? "rgba(99,102,241,0.18)" : theme.cardBg, color: section === key ? theme.textPrimary : theme.textSecondary }}>
+          className="rw-btn shrink-0 whitespace-nowrap px-3 py-1 text-[13px] font-medium"
+          style={{ color: section === key ? theme.textPrimary : theme.textSecondary }}>
           {label}
         </button>)}
       </nav>
@@ -251,7 +251,7 @@ export function Settings() {
             <button
               onClick={() => { setShowAddForm(true); setAddName(""); setAddInitials(""); setEmployeeError(null); }}
               className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-white transition-all hover:opacity-90"
-              style={{ backgroundColor: "#6366f1" }}
+              style={{ backgroundColor: "#0a84ff" }}
             >
               <Plus className="w-3 h-3" /> Add Employee
             </button>
@@ -268,7 +268,7 @@ export function Settings() {
         {isAdmin && showAddForm && (
           <div className="px-4 py-3 border-b" style={{ borderColor: theme.cardBorder, backgroundColor: "rgba(99,102,241,0.06)" }}>
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-xs font-bold" style={{ color: "#6366f1" }}>New Employee</span>
+              <span className="text-xs font-bold" style={{ color: "#0a84ff" }}>New Employee</span>
             </div>
             <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] gap-2 sm:grid-cols-[minmax(0,1fr)_4rem_auto_auto]">
               <input
@@ -313,7 +313,7 @@ export function Settings() {
               </button>
             </div>
             {addSaving && (
-              <div className="text-xs mt-1" style={{ color: "#6366f1" }}>Adding employee...</div>
+              <div className="text-xs mt-1" style={{ color: "#0a84ff" }}>Adding employee...</div>
             )}
           </div>
         )}
@@ -324,7 +324,7 @@ export function Settings() {
               {isAdmin && editingId === emp._id ? (
                 <div className="flex min-w-0 flex-wrap items-center gap-3 px-4 py-2.5" style={{ backgroundColor: "rgba(99,102,241,0.06)" }}>
                   <div className="w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-xs font-bold text-white"
-                    style={{ backgroundColor: "#6366f1" }}>
+                    style={{ backgroundColor: "#0a84ff" }}>
                     {editInitials || emp.initials}
                   </div>
                   <input
@@ -356,7 +356,7 @@ export function Settings() {
               ) : (
                 <div className="grid min-w-0 grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3 sm:grid-cols-[2rem_minmax(0,1fr)_auto_auto]">
                   <div className="w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-xs font-bold text-white"
-                    style={{ backgroundColor: emp.active ? "#6366f1" : "#64748b" }}>
+                    style={{ backgroundColor: emp.active ? "#0a84ff" : "#64748b" }}>
                     {emp.initials}
                   </div>
                   <div className="col-span-2 min-w-0 sm:col-span-1">
@@ -384,7 +384,7 @@ export function Settings() {
                         className="p-1.5 rounded-lg hover:bg-white/[0.06] transition-colors"
                         title="Edit" aria-label={"Edit " + emp.name}
                       >
-                        <Pencil className="w-3.5 h-3.5" style={{ color: "#6366f1" }} />
+                        <Pencil className="w-3.5 h-3.5" style={{ color: "#0a84ff" }} />
                       </button>
                       <button
                         onClick={() => startToggleConfirm(emp)}
@@ -512,14 +512,14 @@ export function Settings() {
                         }}
                         disabled={savingSetting !== null}
                         className="flex-1 min-w-0 px-3 py-2 rounded-lg text-sm border outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-60"
-                        style={{ borderColor: dirty ? "#6366f1" : theme.cardBorder, backgroundColor: "#111827", color: theme.textPrimary }}
+                        style={{ borderColor: dirty ? "#0a84ff" : theme.cardBorder, backgroundColor: "#111827", color: theme.textPrimary }}
                         aria-label={definition.label}
                       />
                       <button
                         onClick={() => void handleSaveSetting(definition.key)}
                         disabled={!dirty || savingSetting !== null}
                         className="px-3 py-2 rounded-lg text-xs font-bold text-white disabled:opacity-35 transition-all"
-                        style={{ backgroundColor: "#6366f1" }}
+                        style={{ backgroundColor: "#0a84ff" }}
                         aria-label={`Save ${definition.label}`}
                       >
                         {isSaving ? "Saving..." : "Save"}
@@ -574,8 +574,8 @@ export function Settings() {
         <h3 className="text-sm font-bold mb-3" style={{ color: theme.textPrimary }}>Current Role</h3>
         <div className="flex items-center gap-2 mb-3">
           <div className="flex items-center gap-1.5">
-            <Shield className="w-3.5 h-3.5" style={{ color: isAdmin ? "#a855f7" : "#22c55e" }} />
-            <StatusBadge text={role || "Unknown"} color={isAdmin ? "#a855f7" : "#22c55e"} />
+            <Shield className="w-3.5 h-3.5" style={{ color: isAdmin ? "#c9cfd8" : "#22c55e" }} />
+            <StatusBadge text={role || "Unknown"} color={isAdmin ? "#c9cfd8" : "#22c55e"} />
           </div>
           <button onClick={() => { setRole(null); window.location.href = "/"; }}
             className="text-xs font-medium ml-auto" style={{ color: theme.statusOut }}>

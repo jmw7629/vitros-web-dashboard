@@ -68,17 +68,16 @@ export function DashCard({ label, value, subtitle, icon, color, bgTint, onClick 
     <Tag
       {...(onClick ? { type: "button" as const, onClick } : {})}
       className={cn(
-        "flex w-full min-w-0 flex-col items-start gap-1 border-t py-3 text-left",
-        bgTint && "rounded-lg border-t-0 px-3",
-        onClick && "rounded-b-lg transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-indigo-400"
+        "mac-tile flex w-full min-w-0 flex-col items-start gap-1 rounded-[10px] border px-3 py-2.5 text-left",
+        onClick && "transition-colors focus-visible:outline-2 focus-visible:outline-indigo-400"
       )}
-      style={{ backgroundColor: bgTint, borderColor: theme.cardBorder }}
+      style={{ backgroundColor: bgTint ?? theme.cardBg, borderColor: theme.cardBorder }}
     >
       <span className="flex max-w-full items-center gap-1.5 text-xs font-medium" style={{ color: theme.textSecondary }}>
         <span className="flex shrink-0 text-sm [&_svg]:size-4" style={{ color }} aria-hidden="true">{icon}</span>
         {label}
       </span>
-      <span className="max-w-full break-words text-[28px] font-semibold leading-none tracking-tight tabular-nums" style={{ color: theme.textPrimary }}>
+      <span className="max-w-full break-words text-[22px] font-semibold leading-none tracking-tight tabular-nums" style={{ color: theme.textPrimary }}>
         {typeof value === "number" ? value.toLocaleString() : value}
       </span>
       {subtitle && (
@@ -153,7 +152,7 @@ interface ProgressBarProps { value: number; maxValue?: number; color?: string; h
 export function ProgressBar({ value, maxValue = 100, color = theme.accentBlue, height = 6 }: ProgressBarProps) {
   const pct = Math.min(100, (value / maxValue) * 100);
   return (
-    <div className="w-full rounded-full overflow-hidden" style={{ height, backgroundColor: "#1e293b" }}>
+    <div className="w-full rounded-full overflow-hidden" style={{ height, backgroundColor: "rgb(255 255 255 / 0.12)" }}>
       <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, backgroundColor: color }} />
     </div>
   );

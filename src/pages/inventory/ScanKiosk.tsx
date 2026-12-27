@@ -256,7 +256,7 @@ function WebBarcodeScanner({ onScan, onClose }: { onScan: (code: string) => void
         </div>
         <button onClick={() => { if (manualInput.trim()) onScan(manualInput.trim().toUpperCase()); }}
           className="px-4 py-2 rounded-xl text-sm font-bold text-white"
-          style={{ backgroundColor: "#6366f1", opacity: manualInput.trim() ? 1 : 0.4 }}>
+          style={{ backgroundColor: "#0a84ff", opacity: manualInput.trim() ? 1 : 0.4 }}>
           Go
         </button>
       </div>
@@ -325,7 +325,7 @@ const MODES: { mode: Mode; icon: string; label: string; color: string; desc: str
   { mode: "OUT", icon: "📤", label: "Stock Out", color: "#ef4444", desc: "Remove parts from inventory" },
   { mode: "IN", icon: "📥", label: "Stock In", color: "#22c55e", desc: "Return parts to inventory" },
   { mode: "ADJUST", icon: "🔧", label: "Adjust", color: "#f59e0b", desc: "Correct inventory counts" },
-  { mode: "RECEIVE", icon: "📦", label: "Receive", color: "#6366f1", desc: "Log new deliveries" },
+  { mode: "RECEIVE", icon: "📦", label: "Receive", color: "#0a84ff", desc: "Log new deliveries" },
 ];
 
 interface BatchItem {
@@ -585,7 +585,7 @@ export function ScanKiosk() {
                   borderLeft: comp.missing ? "3px solid #ef4444" : "3px solid transparent",
                 }}>
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-medium" style={{ color: comp.missing ? "#ef4444" : "#6366f1" }}>{comp.partNumber}</div>
+                  <div className="text-sm font-medium" style={{ color: comp.missing ? "#ef4444" : "#0a84ff" }}>{comp.partNumber}</div>
                   <div className="text-[10px] truncate" style={{ color: comp.missing ? "#ef444499" : theme.textMuted }}>{comp.description}</div>
                 </div>
                 <div className="flex gap-8 shrink-0">
@@ -649,7 +649,7 @@ export function ScanKiosk() {
           <button onClick={confirmKitConsume}
             disabled={!employeeId || !analyzerSerial || demand.unresolved.length > 0}
             className="py-3 rounded-xl text-sm font-bold text-white disabled:opacity-40"
-            style={{ backgroundColor: "#6366f1" }}>
+            style={{ backgroundColor: "#0a84ff" }}>
             Consume Kit ({kitPreview.components.length})
           </button>
         </div>
@@ -692,7 +692,7 @@ export function ScanKiosk() {
                   <div className="text-sm font-bold" style={{ color: theme.textPrimary }}>{kit.name}</div>
                   <div className="text-[10px]" style={{ color: theme.textMuted }}>{kit.components.length} components · {kit.basePartNumber}</div>
                 </div>
-                <ChevronRight className="w-5 h-5" style={{ color: "#6366f1" }} />
+                <ChevronRight className="w-5 h-5" style={{ color: "#0a84ff" }} />
               </button>
             ))}
           </WebCard>
@@ -789,7 +789,7 @@ export function ScanKiosk() {
       <div className="grid grid-cols-2 gap-3">
         <button onClick={() => setShowScanner(true)}
           className="flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold text-white"
-          style={{ backgroundColor: "#6366f1" }}>
+          style={{ backgroundColor: "#0a84ff" }}>
           <Camera className="w-4 h-4" /> Open Scanner
         </button>
         <button onClick={() => document.getElementById("part-search-input")?.focus()}
@@ -815,7 +815,7 @@ export function ScanKiosk() {
               <button key={p._id} onClick={() => { setSelectedPart(p); setPartSearch(p.partNumber); }}
                 className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-white/[0.03] text-left">
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-medium" style={{ color: "#6366f1" }}>{p.partNumber}</div>
+                  <div className="text-sm font-medium" style={{ color: "#0a84ff" }}>{p.partNumber}</div>
                   <div className="text-xs" style={{ color: theme.textSecondary }}>{p.description}</div>
                 </div>
                 <div className="text-right">
@@ -1002,7 +1002,7 @@ export function ScanKiosk() {
                 </button>
                 <button onClick={emailJoe}
                   className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold text-white"
-                  style={{ backgroundColor: "#6366f1" }}>
+                  style={{ backgroundColor: "#0a84ff" }}>
                   ✉️ Email Joe
                 </button>
               </div>

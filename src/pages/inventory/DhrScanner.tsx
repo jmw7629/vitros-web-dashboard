@@ -127,7 +127,7 @@ function formatTimestamp(value: string | null | undefined) {
 function categoryStyle(category: string) {
   switch (category.toLowerCase()) {
     case "required": return { bg: "#ef444418", text: "#ef4444", border: "#ef444440", label: "REQ" };
-    case "optional": return { bg: "#6366f118", text: "#818cf8", border: "#6366f140", label: "OPT" };
+    case "optional": return { bg: "#6366f118", text: "#409cff", border: "#6366f140", label: "OPT" };
     case "tool": return { bg: "#f59e0f18", text: "#f59e0b", border: "#f59e0f40", label: "TOOL" };
     default: return { bg: "#64748b18", text: "#94a3b8", border: "#64748b40", label: category.toUpperCase() };
   }
@@ -909,7 +909,7 @@ export function DhrScanner() {
                   <div key={row.id} className="grid gap-2 rounded-lg p-3 sm:grid-cols-[1fr_70px_110px] sm:items-center" style={{ backgroundColor: theme.inputBg, border: `1px solid ${row.matched ? "#12a57335" : "#f59e0f35"}` }}>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-bold" style={{ color: row.matched ? "#818cf8" : "#f59e0b" }}>{row.partNumber}</span>
+                        <span className="text-xs font-bold" style={{ color: row.matched ? "#409cff" : "#f59e0b" }}>{row.partNumber}</span>
                         <span className="text-[10px]" style={{ color: theme.textMuted }}>{row.sectionId ? `§${row.sectionId}` : row.sectionHint ? `OCR §${row.sectionHint}` : "No section match"}</span>
                       </div>
                       <div className="truncate text-[10px]" style={{ color: theme.textSecondary }}>{row.description || row.reason || "—"}</div>
@@ -1095,7 +1095,7 @@ function PartRow({ part, result, qoh, disabled, saving, onQuantity }: {
   return (
     <div className="grid grid-cols-[1.5fr_80px_80px_80px_95px_150px_75px] items-center gap-2 px-4 py-2.5" style={{ borderTop: `1px solid ${theme.cardBorder}`, backgroundColor: status === "matched" ? "#12a57306" : status === "short" ? "#ef444406" : "transparent" }}>
       <div className="min-w-0">
-        <div className="flex items-center gap-2"><span className="truncate text-xs font-bold" style={{ color: "#818cf8" }}>{part.part_number}</span><span className="rounded px-1.5 py-0.5 text-[8px] font-bold" style={{ backgroundColor: style.bg, color: style.text, border: `1px solid ${style.border}` }}>{style.label}</span></div>
+        <div className="flex items-center gap-2"><span className="truncate text-xs font-bold" style={{ color: "#409cff" }}>{part.part_number}</span><span className="rounded px-1.5 py-0.5 text-[8px] font-bold" style={{ backgroundColor: style.bg, color: style.text, border: `1px solid ${style.border}` }}>{style.label}</span></div>
         <div className="truncate text-[10px]" style={{ color: theme.textMuted }}>{part.description}{part.notes ? ` · ${part.notes}` : ""}</div>
       </div>
       <button disabled={disabled || part.bom_qty < 0} onClick={() => onQuantity(part.bom_qty)} className="text-center text-xs font-bold disabled:cursor-default" style={{ color: theme.textPrimary }} title="Use configured BOM quantity">{part.bom_qty}</button>

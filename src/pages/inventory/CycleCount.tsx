@@ -553,7 +553,7 @@ function SchedulesTab({
                   .map(s => {
                     const isOverdue = s.status === "active" && s.nextDue < now;
                     const isCompleted = s.status === "completed";
-                    const freqColor = s.frequency === "Single" ? "#8b5cf6" : s.frequency === "Weekly" ? "#3b82f6" : s.frequency === "Monthly" ? "#f59e0b" : theme.textSecondary;
+                    const freqColor = s.frequency === "Single" ? "#aeb5c1" : s.frequency === "Weekly" ? "#3b82f6" : s.frequency === "Monthly" ? "#f59e0b" : theme.textSecondary;
                     return (
                       <tr key={s._id} style={{
                         borderBottom: `1px solid ${theme.cardBorder}`,
@@ -1133,7 +1133,7 @@ function ActiveCountView({
                     <input type="number" inputMode="numeric"
                       className="w-16 px-2 py-1.5 rounded-lg text-sm text-center font-bold border focus:outline-none focus:ring-2"
                       style={{
-                        borderColor: line.incomingCounted ? "#8b5cf6" : theme.cardBorder,
+                        borderColor: line.incomingCounted ? "#aeb5c1" : theme.cardBorder,
                         backgroundColor: line.incomingCounted ? "#8b5cf615" : theme.inputBg,
                         color: theme.textPrimary,
                         boxShadow: line.incomingCounted ? "0 0 0 2px #8b5cf644" : undefined,

@@ -63,7 +63,7 @@ export function WipCycleTime() {
       </div>
 
       <div className="grid grid-cols-3 gap-3">
-        <DashCard label="ACTIVE WIP" value={activeWip.length} icon="🔧" color="#6366f1" />
+        <DashCard label="ACTIVE WIP" value={activeWip.length} icon="🔧" color="#0a84ff" />
         <DashCard label="WIP PARTS" value={totalWipParts} icon="📦" color="#f59e0b" />
         <DashCard label="AVG CYCLE" value={avgCycleTime ? avgCycleTime + "d" : "—"} icon="⏱️" color={theme.statusOk} />
       </div>

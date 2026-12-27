@@ -25,8 +25,8 @@ export function IntegratedBomImport({ file }: { file: File }) {
           </p>
         </div>
         <div className="flex flex-col sm:flex-row gap-2">
-          <button type="button" onClick={() => setStep("stock")} className={button} style={{ backgroundColor: "#6366f1" }}>1. Stocking plan</button>
-          <button type="button" onClick={() => setStep("kits")} className={button} style={{ backgroundColor: "#6366f1" }}>2. Kits</button>
+          <button type="button" onClick={() => setStep("stock")} className={button} style={{ backgroundColor: "#0a84ff" }}>1. Stocking plan</button>
+          <button type="button" onClick={() => setStep("kits")} className={button} style={{ backgroundColor: "#0a84ff" }}>2. Kits</button>
         </div>
       </WebCard>
       {step === "stock" && (

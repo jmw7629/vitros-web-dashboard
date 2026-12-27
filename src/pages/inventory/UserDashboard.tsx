@@ -74,7 +74,7 @@ export function UserDashboard() {
         <div className="relative">
           <div
             className="flex items-center gap-2 px-3 py-2.5 rounded-xl border cursor-pointer"
-            style={{ borderColor: showDropdown ? "#6366f1" : theme.cardBorder, backgroundColor: "#111827" }}
+            style={{ borderColor: showDropdown ? "#0a84ff" : theme.cardBorder, backgroundColor: "#111827" }}
             onClick={() => setShowDropdown(!showDropdown)}
           >
             <Search className="w-4 h-4 flex-shrink-0" style={{ color: theme.textMuted }} />
@@ -117,7 +117,7 @@ export function UserDashboard() {
                     style={{ borderColor: theme.cardBorder }}
                   >
                     <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0"
-                      style={{ backgroundColor: "#6366f1" }}>
+                      style={{ backgroundColor: "#0a84ff" }}>
                       {emp.initials}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -127,7 +127,7 @@ export function UserDashboard() {
                       )}
                     </div>
                     {selectedProfile?._id === emp._id && (
-                      <span className="text-xs font-bold" style={{ color: "#6366f1" }}>✓</span>
+                      <span className="text-xs font-bold" style={{ color: "#0a84ff" }}>✓</span>
                     )}
                   </button>
                 ))
@@ -146,13 +146,13 @@ export function UserDashboard() {
           <WebCard className="p-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold text-white"
-                style={{ backgroundColor: "#6366f1" }}>
+                style={{ backgroundColor: "#0a84ff" }}>
                 {empData.emp.initials}
               </div>
               <div>
                 <div className="text-sm font-bold" style={{ color: theme.textPrimary }}>{empData.emp.name}</div>
                 {empData.emp.email ? (
-                  <div className="text-xs" style={{ color: "#6366f1" }}>{empData.emp.email}</div>
+                  <div className="text-xs" style={{ color: "#0a84ff" }}>{empData.emp.email}</div>
                 ) : (
                   <div className="text-xs" style={{ color: theme.textMuted }}>No email on file</div>
                 )}
@@ -162,7 +162,7 @@ export function UserDashboard() {
 
           {/* Stats */}
           <div className="grid grid-cols-2 gap-3">
-            <DashCard label="TRANSACTIONS" value={empData.transactions.length} icon="🔄" color="#6366f1" />
+            <DashCard label="TRANSACTIONS" value={empData.transactions.length} icon="🔄" color="#0a84ff" />
             <DashCard label="PARTS OUT" value={empData.totalOut} icon="📤" color={theme.statusOut} />
             <DashCard label="PARTS IN" value={empData.totalIn} icon="📥" color={theme.statusOk} />
             <DashCard label="RECEIVED" value={empData.totalReceived} icon="📦" color="#f59e0b" />

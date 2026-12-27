@@ -70,7 +70,7 @@ export function ReorderStockout() {
             "Gap to Min": p.gapToMin,
             "Order Qty": p.orderQty,
             Status: p.qoh === 0 ? "OUT" : "LOW",
-          })), "reorder-stockout-export.csv")} className="flex items-center gap-1 text-xs font-medium" style={{ color: "#6366f1" }}>
+          })), "reorder-stockout-export.csv")} className="flex items-center gap-1 text-xs font-medium" style={{ color: "#0a84ff" }}>
             <Download className="w-3 h-3" /> Export
           </button>
         </div>
@@ -92,7 +92,7 @@ export function ReorderStockout() {
                   <span>Min: {p.minQty}</span>
                   <span>Max: {p.maxQty}</span>
                   <span style={{ color: theme.statusOut }}>Gap: {p.gapToMin}</span>
-                  <span style={{ color: "#6366f1" }}>Order: {p.orderQty}</span>
+                  <span style={{ color: "#0a84ff" }}>Order: {p.orderQty}</span>
                 </div>
               </div>
             ))}

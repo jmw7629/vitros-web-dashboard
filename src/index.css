@@ -577,7 +577,7 @@ html:is([data-theme="dark"], :not([data-theme])) { --exec-edge: rgb(255 255 255 
 html:is([data-theme="dark"], :not([data-theme])) :is(.border, .border-t, .border-b, .border-l, .border-r, .divide-y > *) { border-color: var(--v-cardBorder, #3a3a3c); }
 
 /* Boxes hug their text, and a group of more than four becomes one scrolling line. */
-.flex-wrap:has(> :is(button, a):nth-child(5)) {
+.flex-wrap:has(> :is(button, a):nth-child(5)):not(:has(> :not(button, a))) {
   flex-wrap: nowrap !important;
   align-items: center !important;
   gap: 0.375rem;
@@ -587,11 +587,9 @@ html:is([data-theme="dark"], :not([data-theme])) :is(.border, .border-t, .border
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
   scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
-          mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
 }
-.flex-wrap:has(> :is(button, a):nth-child(5))::-webkit-scrollbar { display: none; }
-.flex-wrap:has(> :is(button, a):nth-child(5)) > * {
+.flex-wrap:has(> :is(button, a):nth-child(5)):not(:has(> :not(button, a)))::-webkit-scrollbar { display: none; }
+.flex-wrap:has(> :is(button, a):nth-child(5)):not(:has(> :not(button, a))) > * {
   flex: 0 0 auto !important;
   width: auto !important;
   height: auto !important;
@@ -673,13 +671,14 @@ html:is([data-theme="dark"], :not([data-theme])) .exec-canvas {
 }
 
 /* Panels: lighter than the window, silver hairline, a lit top edge. */
-html:is([data-theme="dark"], :not([data-theme])) :is(.exec-surface, .card-embossed.card-embossed) {
+html:is([data-theme="dark"], :not([data-theme])) :is(.exec-surface:not(.rounded-none), .card-embossed.card-embossed) {
   background-color: var(--mac-panel) !important;
   background-image: linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 38%) !important;
   border: 1px solid var(--mac-hair) !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.10), 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 24px -14px rgb(0 0 0 / 0.65) !important;
 }
-html:is([data-theme="dark"], :not([data-theme])) .card-embossed.card-embossed { border-left-width: 4px !important; }
+html:is([data-theme="dark"], :not([data-theme])) .card-embossed.card-embossed[class*="border-l-"] { border-left-width: 3px !important; }
+html:is([data-theme="dark"], :not([data-theme])) :is(.exec-surface, .card-embossed) .card-embossed.card-embossed { box-shadow: none !important; background-image: none !important; }
 
 /* Title bar and toolbar: vibrant grey glass with a crisp bottom hairline. */
 html:is([data-theme="dark"], :not([data-theme])) .exec-glass {
@@ -705,7 +704,7 @@ html:is([data-theme="dark"], :not([data-theme])) .exec-sheet {
 .exec-sheet h2 { font-size: 15px; letter-spacing: -0.01em; }
 
 /* Text fields and pop-up buttons. */
-html:is([data-theme="dark"], :not([data-theme])) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea, .rw-field) {
+html:is([data-theme="dark"], :not([data-theme])) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.bg-transparent), select, textarea:not(.bg-transparent), .rw-field) {
   background-color: rgb(0 0 0 / 0.22) !important;
   border: 1px solid var(--mac-hair-strong) !important;
   border-radius: 7px;
@@ -724,13 +723,13 @@ html:is([data-theme="dark"], :not([data-theme])) select {
 }
 
 /* Secondary push buttons: silver-edged, lit from above. */
-html:is([data-theme="dark"], :not([data-theme])) button:is(.border, [class*="border-white"], [class*="bg-white/"], [class*="bg-slate-6"], [class*="bg-slate-7"]):not([aria-current="page"]):not([role="switch"]):not([role="tab"]):not(.card-embossed):not(.exec-surface):not(.rounded-xl):not(.rounded-2xl):not([class*="p-4"]):not([class*="p-3 "]) {
+html:is([data-theme="dark"], :not([data-theme])) button:is(.border, [class*="border-white"], [class*="bg-slate-6"], [class*="bg-slate-7"]):not(.mac-tile):not(.rw-btn):not([aria-current="page"]):not([role="switch"]):not([role="tab"]):not(.card-embossed):not(.exec-surface):not(.rounded-xl):not(.rounded-2xl):not([class*="p-4"]):not([class*="p-3 "]) {
   background-image: linear-gradient(180deg, #4a4e57, #3c3f47) !important;
   border: 1px solid rgb(255 255 255 / 0.14) !important;
   color: #f2f3f5;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(0 0 0 / 0.4);
 }
-html:is([data-theme="dark"], :not([data-theme])) button:is(.border, [class*="border-white"], [class*="bg-white/"], [class*="bg-slate-6"], [class*="bg-slate-7"]):not(:disabled):active { background-image: linear-gradient(180deg, #3c3f47, #45484f) !important; }
+html:is([data-theme="dark"], :not([data-theme])) button:is(.border, [class*="border-white"], [class*="bg-slate-6"], [class*="bg-slate-7"]):not(.mac-tile):not(.rw-btn):not(:disabled):active { background-image: linear-gradient(180deg, #3c3f47, #45484f) !important; }
 
 /* Segmented controls and pressed toggles. */
 html:is([data-theme="dark"], :not([data-theme])) :is([role="tablist"], .rw-seg) {
@@ -775,22 +774,17 @@ html:is([data-theme="dark"], :not([data-theme])) :is(button, a, div).rounded-xl[
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), 0 1px 2px rgb(0 0 0 / 0.3);
 }
 /* No boxes inside boxes: rows within a panel become a hairline-separated list. */
-html:is([data-theme="dark"], :not([data-theme])) :is(.exec-surface, .rounded-xl, .rounded-2xl) :is(div, li, a):is([class*="rounded-lg"], [class*="rounded-md"]):is(.border, [style*="border"]) {
+html:is([data-theme="dark"], :not([data-theme])) :is(.exec-surface, .rounded-xl, .rounded-2xl) :is(div, li, a, details):is([class*="rounded-lg"], [class*="rounded-md"]):is(.border, [style*="border"]) {
   border: 0 !important;
   border-bottom: 1px solid var(--mac-hair) !important;
   border-radius: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
 }
-html:is([data-theme="dark"], :not([data-theme])) :is(.exec-surface, .rounded-xl, .rounded-2xl) :is(div, li, a):is([class*="rounded-lg"], [class*="rounded-md"]):is(.border, [style*="border"]):last-child { border-bottom: 0 !important; }
+html:is([data-theme="dark"], :not([data-theme])) :is(.exec-surface, .rounded-xl, .rounded-2xl) :is(div, li, a, details):is([class*="rounded-lg"], [class*="rounded-md"]):is(.border, [style*="border"]):last-child { border-bottom: 0 !important; }
 
 /* ════════ Depth of field ════════
    Whatever is in front stays sharp; the window behind recedes, softens and dims. */
-#root > * { transition: filter 360ms var(--exec-ease), transform 360ms var(--exec-ease); transform-origin: 50% 30%; }
-body:has(:is([role="dialog"], [role="alertdialog"])[data-state="open"]) #root > *,
-body:has(.exec-sheet.translate-x-0) #root .exec-canvas > main {
-  filter: blur(3px) saturate(0.85) brightness(0.8);
-}
 [data-slot="dialog-overlay"], .fixed.inset-0[class*="bg-black/"] {
   -webkit-backdrop-filter: blur(10px) saturate(140%);
   backdrop-filter: blur(10px) saturate(140%);
@@ -804,13 +798,28 @@ body:has(.exec-sheet.translate-x-0) #root .exec-canvas > main {
 .exec-canvas > .print\:hidden { z-index: 40; }
 /* Hovered surfaces come forward in focus. */
 @media (hover: hover) {
-  .exec-surface:is(button, a):hover, .card-embossed.card-embossed:hover, .rounded-xl[style*="border"]:is(button, a):hover {
+  .exec-surface:is(button, a):hover, .card-embossed.card-embossed:is(button, a):hover, .mac-tile:is(button):hover {
     transform: translateY(-3px) scale(1.012);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 0 0 1px rgb(10 132 255 / 0.45), 0 18px 36px -14px rgb(0 0 0 / 0.75) !important;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  #root > * { transition: none; }
-  body:has(:is([role="dialog"], [role="alertdialog"])[data-state="open"]) #root > * { transform: none; }
+@media print { .exec-canvas::before { display: none; } }
+
+/* Audit pass: one palette, defined controls, no stray saturation. */
+html:is([data-theme="dark"], :not([data-theme])) {
+  --v-accentBlue: #0a84ff; --v-iconPurple: #c9cfd8;
+  --color-red-500: #ff453a; --color-red-600: #e5352b; --color-red-400: #ff6961;
+  --color-green-500: #30d158; --color-green-600: #28b84c; --color-emerald-500: #30d158; --color-emerald-600: #28b84c; --color-emerald-400: #4cd964;
+  --color-amber-500: #ff9f0a; --color-amber-600: #e68a00; --color-amber-400: #ffb340;
+  --color-purple-400: #c9cfd8; --color-purple-500: #aeb5c1; --color-purple-600: #8e95a1; --color-violet-500: #aeb5c1; --color-violet-600: #8e95a1;
+  --exec-radius: 12px;
 }
-@media print { #root > * { filter: none !important; transform: none !important; } .exec-canvas::before { display: none; } }
+html:is([data-theme="dark"], :not([data-theme])) :is(.font-black, .font-extrabold) { font-weight: 650; }
+html:is([data-theme="dark"], :not([data-theme])) input[type="checkbox"], html:is([data-theme="dark"], :not([data-theme])) input[type="radio"] { accent-color: #0a84ff; }
+html:is([data-theme="dark"], :not([data-theme])) button:disabled { opacity: 0.4; cursor: default; }
+html:is([data-theme="dark"], :not([data-theme])) thead th { padding: 6px 8px; white-space: nowrap; }
+html:is([data-theme="dark"], :not([data-theme])) summary { list-style: none; cursor: pointer; }
+html:is([data-theme="dark"], :not([data-theme])) summary::-webkit-details-marker { display: none; }
+html:is([data-theme="dark"], :not([data-theme])) summary::before { content: "\203A"; display: inline-block; width: 0.9em; color: var(--mac-silver); transition: transform 160ms; }
+html:is([data-theme="dark"], :not([data-theme])) details[open] > summary::before { transform: rotate(90deg); }
+.mac-tile { border-color: var(--mac-hair) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 2px rgb(0 0 0 / 0.3); background-image: linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 45%); }

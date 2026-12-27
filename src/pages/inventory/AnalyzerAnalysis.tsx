@@ -32,15 +32,15 @@ export function AnalyzerAnalysis() {
     const stats = analyzerStats.find(a => a.serial === selectedSerial);
     return (
       <div className="space-y-4">
-        <button onClick={() => setSelectedSerial(null)} className="flex items-center gap-1 text-sm font-medium" style={{ color: "#6366f1" }}>
+        <button onClick={() => setSelectedSerial(null)} className="flex items-center gap-1 text-sm font-medium" style={{ color: "#0a84ff" }}>
           <ArrowLeft className="w-4 h-4" /> Back
         </button>
         <h2 className="text-xl font-bold" style={{ color: theme.textPrimary }}>Analyzer {selectedSerial}</h2>
         <div className="grid grid-cols-2 gap-3">
-          <DashCard label="TRANSACTIONS" value={stats?.txns || 0} icon="🔄" color="#6366f1" />
+          <DashCard label="TRANSACTIONS" value={stats?.txns || 0} icon="🔄" color="#0a84ff" />
           <DashCard label="PARTS CONSUMED" value={stats?.parts || 0} icon="📦" color="#f59e0b" />
           <DashCard label="UNIQUE PARTS" value={stats?.uniqueParts || 0} icon="🔢" color={theme.statusOk} />
-          <DashCard label="BUILD DAYS" value={stats?.buildDays || 0} icon="📅" color="#8b5cf6" />
+          <DashCard label="BUILD DAYS" value={stats?.buildDays || 0} icon="📅" color="#aeb5c1" />
         </div>
         <WebCard className="overflow-hidden">
           <div className="px-4 py-3 border-b" style={{ borderColor: theme.cardBorder }}>
@@ -72,7 +72,7 @@ export function AnalyzerAnalysis() {
         <p className="text-sm mt-0.5" style={{ color: theme.textSecondary }}>Per-instrument part consumption and build cost</p>
       </div>
 
-      <DashCard label="ANALYZERS TRACKED" value={analyzerStats.length} icon="🔬" color="#6366f1" />
+      <DashCard label="ANALYZERS TRACKED" value={analyzerStats.length} icon="🔬" color="#0a84ff" />
 
       <WebCard className="overflow-hidden">
         <div className="px-4 py-3 border-b" style={{ borderColor: theme.cardBorder }}>
