@@ -38,7 +38,7 @@ export function RemDashboard() {
   const lvccActive = data.lvccItems.filter((item) => !item.isComplete).length;
   const unavailable = !!data.error;
 
-  const progressColor = remProgressConfig.color || "#6366f1";
+  const progressColor = remProgressConfig.color || "#0a84ff";
   const showProgress = remProgressConfig.visible !== false;
 
   const { inspect, dialog } = useRemInspection();
@@ -97,7 +97,7 @@ export function RemDashboard() {
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <DashCard onClick={() => inspect("LVCC total", data.lvccItems)} label="LVCC total" value={lvccTotal} icon={<ClipboardList />} color="#8b5cf6" />
+        <DashCard onClick={() => inspect("LVCC total", data.lvccItems)} label="LVCC total" value={lvccTotal} icon={<ClipboardList />} color="#aeb5c1" />
         <DashCard onClick={() => inspect("LVCC active", data.lvccItems.filter(a => !a.isComplete))} label="LVCC active" value={lvccActive} icon={<Hammer />} color="#f59e0b" />
       </div>
       <RemQuietList units={[...data.analyzers, ...data.lvccItems]} onOpen={unit => inspect(unit.serialNumber, [unit])} />

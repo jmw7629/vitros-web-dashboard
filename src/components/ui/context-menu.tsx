@@ -109,6 +109,14 @@ function ContextMenuContent({
   );
 }
 
+/** Releasing the right button that opened the menu never chooses an item, even when the menu opens under the pointer. */
+function ignoreOpeningRelease(handler?: React.PointerEventHandler<HTMLDivElement>): React.PointerEventHandler<HTMLDivElement> {
+  return (event) => {
+    if (event.button === 2) event.preventDefault();
+    handler?.(event);
+  };
+}
+
 function ContextMenuItem({
   className,
   inset,
@@ -128,6 +136,7 @@ function ContextMenuItem({
         className,
       )}
       {...props}
+      onPointerUp={ignoreOpeningRelease(props.onPointerUp)}
     />
   );
 }
@@ -147,6 +156,7 @@ function ContextMenuCheckboxItem({
       )}
       checked={checked}
       {...props}
+      onPointerUp={ignoreOpeningRelease(props.onPointerUp)}
     >
       <span className="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
         <ContextMenuPrimitive.ItemIndicator>
@@ -171,6 +181,7 @@ function ContextMenuRadioItem({
         className,
       )}
       {...props}
+      onPointerUp={ignoreOpeningRelease(props.onPointerUp)}
     >
       <span className="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
         <ContextMenuPrimitive.ItemIndicator>

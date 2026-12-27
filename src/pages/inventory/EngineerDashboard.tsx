@@ -29,9 +29,9 @@ const metricColorMap: Record<string, string> = {
   reorder: "#f59e0b",
   lowStock: "#f59e0b",
   onPlan: "#3b82f6",
-  activity: "#8b5cf6",
+  activity: "#aeb5c1",
   kits: "#ec4899",
-  today: "#6366f1",
+  today: "#0a84ff",
 };
 
 const metricSubtitleMap: Record<string, (data: ReturnType<typeof useConvexData>) => string> = {
@@ -172,19 +172,18 @@ export function EngineerDashboard() {
           <button type="button"
             key={action.path}
             onClick={() => navigate(action.path)}
-            className="group rounded-xl p-4 text-left cursor-pointer transition-all hover:shadow-lg"
+            className="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-left cursor-pointer transition-all"
             style={{
               backgroundColor: theme.cardBg,
               border: `1px solid ${theme.cardBorder}`,
             }}
           >
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex shrink-0 items-center">
               <div className={`p-2 rounded-lg bg-gradient-to-br ${action.iconBg}`}>
                 <span>{action.icon}</span>
               </div>
             </div>
             <p className="text-sm font-bold" style={{ color: theme.textPrimary }}>{action.label}</p>
-            <p className="text-[10px] mt-1" style={{ color: theme.textMuted }}>Tap to open</p>
           </button>
         ))}
       </div>

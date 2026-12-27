@@ -86,7 +86,7 @@ export function ProductionPlan() {
       )}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <DashCard onClick={() => inspect("VITROS PLAN", {targets:annualTargets.filter(t => t.product === "VITROS"),weeks:trackerForYear.filter(t => t.product === "VITROS")})} label="VITROS PLAN" value={isLoading ? "…" : fmt(vitros?.plan)} icon="🎯" color="#6366f1" />
+        <DashCard onClick={() => inspect("VITROS PLAN", {targets:annualTargets.filter(t => t.product === "VITROS"),weeks:trackerForYear.filter(t => t.product === "VITROS")})} label="VITROS PLAN" value={isLoading ? "…" : fmt(vitros?.plan)} icon="🎯" color="#0a84ff" />
         <DashCard onClick={() => inspect("VITROS ACTUAL", trackerForYear.filter(t => t.product === "VITROS" && t.actual !== undefined))} label="VITROS ACTUAL" value={isLoading ? "…" : fmt(vitros?.actual)} icon="✅" color={theme.statusOk} />
         <DashCard onClick={() => inspect("ATTAINMENT", vitros)} label="ATTAINMENT" value={isLoading ? "…" : vitros ? `${vitros.attainment}%` : "—"} icon="📊" color="#f59e0b" />
         <DashCard onClick={() => inspect("REPORTING WEEK", buildForYear.filter(t => t.weekNumber === latestReportedWeek))} label="REPORTING WEEK" value={isLoading ? "…" : latestReportedWeek || "—"} icon="🗓️" color="#22d3ee" />

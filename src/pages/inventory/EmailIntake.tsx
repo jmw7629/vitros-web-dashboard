@@ -17,7 +17,7 @@ type Match = { lineNo: number; status: "matched" | "ambiguous" | "not_found"; pa
 
 const KIND_META: Record<Kind, { label: string; inbox: string; effect: string; accent: string }> = {
   isi: { label: "Incoming Stock Intake", inbox: "isi@", effect: "Adds to Stock Summary", accent: "#12a573" },
-  dhr: { label: "DHR", inbox: "dhr@", effect: "Deducts from Stock Summary", accent: "#a855f7" },
+  dhr: { label: "DHR", inbox: "dhr@", effect: "Deducts from Stock Summary", accent: "#c9cfd8" },
   prod: { label: "Production workbook", inbox: "prod@", effect: "Updates REM WIP, Kanban and plans", accent: "#0ea5e9" },
 };
 

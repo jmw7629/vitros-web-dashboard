@@ -249,7 +249,7 @@ export function StockSummary() {
     const partKits = data.kits.filter((k: any) => k.components?.some((c: any) => c.partNumber === part.partNumber));
     return (
       <div className="space-y-4 max-w-5xl mx-auto">
-        <button onClick={() => setSelectedPart(null)} className="flex items-center gap-1 text-sm font-medium" style={{ color: "#6366f1" }}>
+        <button onClick={() => setSelectedPart(null)} className="flex items-center gap-1 text-sm font-medium" style={{ color: "#0a84ff" }}>
           <ArrowLeft className="w-4 h-4" /> Back to Stock Summary
         </button>
         <WebCard className="p-4">
@@ -265,8 +265,8 @@ export function StockSummary() {
           {[
             { label: "QOH", val: part.qoh, color: refStatusColor(cs) },
             { label: "Min", val: part.minQty, color: "#f59e0b" },
-            { label: "Max", val: part.maxQty, color: "#6366f1" },
-            { label: "Txns", val: partTxns.length, color: "#8b5cf6" },
+            { label: "Max", val: part.maxQty, color: "#0a84ff" },
+            { label: "Txns", val: partTxns.length, color: "#aeb5c1" },
           ].map(s => (
             <WebCard key={s.label} className="p-3 text-center">
               <div className="text-xl font-black" style={{ color: s.color }}>{s.val}</div>
@@ -315,7 +315,7 @@ export function StockSummary() {
                   <div className="text-sm font-medium" style={{ color: theme.textPrimary }}>{kit.name}</div>
                   <div className="text-[10px]" style={{ color: theme.textMuted }}>{kit.kitId}</div>
                 </div>
-                <span className="text-xs font-bold" style={{ color: "#8b5cf6" }}>
+                <span className="text-xs font-bold" style={{ color: "#aeb5c1" }}>
                   Qty: {kitPartQuantity(kit.components, part.partNumber)}
                 </span>
               </div>
@@ -374,14 +374,14 @@ export function StockSummary() {
           {isAdmin && (
             <button onClick={() => { setAddPartOpen(true); setActionError(null); }}
               className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white"
-              style={{ backgroundColor: "#3b82f6" }}>
+              style={{ backgroundColor: "#0a84ff" }}>
               <Plus className="w-4 h-4" /> Add Part
             </button>
           )}
           {isAdmin && (
             <button onClick={() => setBomImportOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white"
-              style={{ backgroundColor: "#6366f1" }}>
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-semibold text-white"
+              style={{ backgroundImage: "linear-gradient(180deg,#4a4e57,#3c3f47)", borderColor: "rgb(255 255 255 / 0.14)" }}>
               <Download className="w-4 h-4 rotate-180" /> Import BOM
             </button>
           )}
@@ -417,7 +417,7 @@ export function StockSummary() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {/* TOTAL PARTS */}
         <div className="rounded-xl p-4 sm:p-5"
-          style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", border: "1px solid rgba(59,130,246,0.3)" }}>
+          style={{ background: "var(--v-cardBg)", border: "1px solid var(--mac-hair, rgba(205,211,221,0.2))" }}>
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] sm:text-xs font-bold tracking-wider" style={{ color: theme.textSecondary }}>TOTAL PARTS</span>
             <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-full flex items-center justify-center" style={{ background: "linear-gradient(135deg, #3b82f6, #6366f1)" }}>
@@ -428,7 +428,7 @@ export function StockSummary() {
         </div>
         {/* OK */}
         <div className="rounded-xl p-4 sm:p-5"
-          style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", border: "1px solid rgba(34,197,94,0.3)" }}>
+          style={{ background: "var(--v-cardBg)", border: "1px solid var(--mac-hair, rgba(205,211,221,0.2))" }}>
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] sm:text-xs font-bold tracking-wider" style={{ color: theme.textSecondary }}>OK</span>
             <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-full flex items-center justify-center" style={{ backgroundColor: "#22c55e" }}>
@@ -531,9 +531,9 @@ export function StockSummary() {
                 style={{
                   gridTemplateColumns: tableLayout.gridTemplateColumns,
                   columnGap: tableLayout.columnGap,
-                  backgroundColor: "#0f172a",
+                  backgroundColor: "#34373e",
                   borderColor: theme.cardBorder,
-                  color: theme.textSecondary,
+                  color: "#c9cfd8",
                   position: "sticky",
                   top: 0,
                   zIndex: 10,
@@ -578,7 +578,7 @@ export function StockSummary() {
                         switch (col.key) {
                           case "partNumber":
                             return (
-                              <span key={col.key} data-stock-column={col.key} className="min-w-0 break-words text-sm font-medium" style={{ color: "#3b82f6", textAlign: alignRight ? "right" : "left" }}>
+                              <span key={col.key} data-stock-column={col.key} className="min-w-0 break-words text-sm font-medium" style={{ color: "#0a84ff", textAlign: alignRight ? "right" : "left" }}>
                                 {p.partNumber}
                               </span>
                             );
@@ -660,7 +660,7 @@ export function StockSummary() {
                         {isAdmin ? (
                           <>
                             <button onClick={() => openEdit(p)} className="p-1 rounded hover:bg-white/10 transition-colors" title="Edit">
-                              <Pencil className="w-3.5 h-3.5" style={{ color: "#3b82f6" }} />
+                              <Pencil className="w-3.5 h-3.5" style={{ color: "#0a84ff" }} />
                             </button>
                             <button onClick={() => { setConfirmDeletePart(p); setActionError(null); }} className="p-1 rounded hover:bg-white/10 transition-colors" title="Delete">
                               <Trash2 className="w-3.5 h-3.5" style={{ color: "#ef4444" }} />
@@ -711,7 +711,7 @@ export function StockSummary() {
                           <label className="text-[10px] font-semibold uppercase" style={{ color: theme.textMuted }}>{field.label}</label>
                           <select value={editForm.type} onChange={e => setEditForm(f => ({ ...f, type: e.target.value }))}
                             className="w-full mt-1 px-3 py-2 rounded-xl text-sm outline-none border appearance-none"
-                            style={{ borderColor: theme.cardBorder, backgroundColor: "#0f172a", color: theme.textPrimary }}>
+                            style={{ borderColor: theme.cardBorder, backgroundColor: "var(--v-inputBg)", color: theme.textPrimary }}>
                             <option value="Required">Required</option>
                             <option value="Optional">Optional</option>
                             <option value="Not on BOM">Not on BOM</option>
@@ -738,7 +738,7 @@ export function StockSummary() {
                         <div key={field.key} className="flex items-center gap-2">
                           <button onClick={() => setEditForm(f => ({ ...f, onPlan: !f.onPlan }))}
                             className="w-5 h-5 rounded border flex items-center justify-center"
-                            style={{ borderColor: editForm.onPlan ? "#6366f1" : theme.cardBorder, backgroundColor: editForm.onPlan ? "#6366f1" : "transparent" }}>
+                            style={{ borderColor: editForm.onPlan ? "#0a84ff" : theme.cardBorder, backgroundColor: editForm.onPlan ? "#0a84ff" : "transparent" }}>
                             {editForm.onPlan && <Check className="w-3 h-3 text-white" />}
                           </button>
                           <span className="text-xs" style={{ color: theme.textSecondary }}>{field.label}</span>
@@ -754,7 +754,7 @@ export function StockSummary() {
                 style={{ borderColor: theme.cardBorder, color: theme.textSecondary }}>Cancel</button>
               <button onClick={saveEdit} disabled={saving}
                 className="flex-[2] py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-40 flex items-center justify-center gap-2"
-                style={{ backgroundColor: "#3b82f6" }}>
+                style={{ backgroundColor: "#0a84ff" }}>
                 {saving ? <><Loader2 className="w-4 h-4 animate-spin" /> Saving...</> : "Save Changes"}
               </button>
             </div>
@@ -827,7 +827,7 @@ export function StockSummary() {
                           <label className="text-[10px] font-semibold uppercase" style={{ color: theme.textMuted }}>{field.label}</label>
                           <select value={addForm.type} onChange={e => setAddForm(f => ({ ...f, type: e.target.value }))}
                             className="w-full mt-1 px-3 py-2 rounded-xl text-sm outline-none border appearance-none"
-                            style={{ borderColor: theme.cardBorder, backgroundColor: "#0f172a", color: theme.textPrimary }}>
+                            style={{ borderColor: theme.cardBorder, backgroundColor: "var(--v-inputBg)", color: theme.textPrimary }}>
                             <option value="Required">Required</option>
                             <option value="Optional">Optional</option>
                             <option value="Not on BOM">Not on BOM</option>
@@ -847,7 +847,7 @@ export function StockSummary() {
                         <div key={field.key} className="flex items-center gap-2">
                           <button onClick={() => setAddForm(f => ({ ...f, onPlan: !f.onPlan }))}
                             className="w-5 h-5 rounded border flex items-center justify-center"
-                            style={{ borderColor: addForm.onPlan ? "#6366f1" : theme.cardBorder, backgroundColor: addForm.onPlan ? "#6366f1" : "transparent" }}>
+                            style={{ borderColor: addForm.onPlan ? "#0a84ff" : theme.cardBorder, backgroundColor: addForm.onPlan ? "#0a84ff" : "transparent" }}>
                             {addForm.onPlan && <Check className="w-3 h-3 text-white" />}
                           </button>
                           <span className="text-xs" style={{ color: theme.textSecondary }}>{field.label}</span>
@@ -907,10 +907,10 @@ function TableHeader({
       onClick={() => onSort(col)}
       className={`flex w-full min-w-0 items-center gap-1 ${align === "right" ? "justify-end" : ""}`}
     >
-      <span className="min-w-0 break-words" style={{ color: active ? "#6366f1" : undefined }}>{label}</span>
+      <span className="min-w-0 break-words" style={{ color: active ? "#0a84ff" : undefined }}>{label}</span>
       {active && (sortAsc
-        ? <ChevronUp className="h-3 w-3 shrink-0" style={{ color: "#6366f1" }} />
-        : <ChevronDown className="h-3 w-3 shrink-0" style={{ color: "#6366f1" }} />
+        ? <ChevronUp className="h-3 w-3 shrink-0" style={{ color: "#0a84ff" }} />
+        : <ChevronDown className="h-3 w-3 shrink-0" style={{ color: "#0a84ff" }} />
       )}
     </button>
   );

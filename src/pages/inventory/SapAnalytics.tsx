@@ -65,7 +65,7 @@ export function SapAnalytics() {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-4 gap-3">
-        <DashCard label="TOTAL RECORDS" value={sapRecords.length} icon="📋" color="#6366f1" />
+        <DashCard label="TOTAL RECORDS" value={sapRecords.length} icon="📋" color="#0a84ff" />
         <DashCard label="PENDING" value={pending} subtitle="Awaiting post" icon="⏳" color="#f59e0b" />
         <DashCard label="POSTED" value={posted} subtitle="Completed" icon="✅" color={theme.statusOk} />
         <DashCard label="POST RATE" value={`${postRate}%`} subtitle={postRate >= 80 ? "Healthy" : "Needs attention"} icon="📊" color={postRate >= 80 ? theme.statusOk : "#f59e0b"} />

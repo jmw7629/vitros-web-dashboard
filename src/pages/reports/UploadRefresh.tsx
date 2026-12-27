@@ -14,11 +14,11 @@ export function UploadRefresh() {
 
       <WebCard className="p-6 text-center">
         <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center" style={{ backgroundColor: "#6366f122" }}>
-          <Upload className="w-8 h-8" style={{ color: "#6366f1" }} />
+          <Upload className="w-8 h-8" style={{ color: "#0a84ff" }} />
         </div>
         <h3 className="text-base font-bold mb-1" style={{ color: theme.textPrimary }}>Upload Spreadsheet</h3>
         <p className="text-sm mb-4" style={{ color: theme.textSecondary }}>Drag and drop a CSV or Excel file to refresh inventory data</p>
-        <button className="px-6 py-2.5 rounded-xl text-sm font-bold text-white" style={{ backgroundColor: "#6366f1" }}>
+        <button className="px-6 py-2.5 rounded-xl text-sm font-bold text-white" style={{ backgroundColor: "#0a84ff" }}>
           Choose File
         </button>
       </WebCard>

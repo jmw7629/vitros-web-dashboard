@@ -207,7 +207,7 @@ export function SapStaging() {
               onClick={() => void exportToSap()}
               disabled={workflow.isMutating}
               className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-50"
-              style={{ backgroundColor: "#6366f1" }}
+              style={{ backgroundColor: "#0a84ff" }}
             >
               <Download className="w-3.5 h-3.5" /> Export to SAP ({selectedIds.size})
             </button>
@@ -232,7 +232,7 @@ export function SapStaging() {
 
       <div className="grid grid-cols-3 gap-3">
         <DashCard label="PENDING" value={pending.length} subtitle="Awaiting review" icon="⏳" color="#f59e0b" />
-        <DashCard label="READY" value={ready.length} subtitle="Ready to export" icon="📋" color="#6366f1" />
+        <DashCard label="READY" value={ready.length} subtitle="Ready to export" icon="📋" color="#0a84ff" />
         <DashCard label="EXPORTED" value={exported.length} subtitle="Export recorded" icon="✅" color={theme.statusOk} />
       </div>
 
@@ -246,7 +246,7 @@ export function SapStaging() {
         <ProgressBar value={sapRecords.length > 0 ? Math.round((exported.length / sapRecords.length) * 100) : 0} maxValue={100} color={theme.statusOk} height={8} />
         <div className="flex justify-between mt-1">
           <span className="text-[9px]" style={{ color: "#f59e0b" }}>Pending: {pending.length}</span>
-          <span className="text-[9px]" style={{ color: "#6366f1" }}>Ready: {ready.length}</span>
+          <span className="text-[9px]" style={{ color: "#0a84ff" }}>Ready: {ready.length}</span>
           <span className="text-[9px]" style={{ color: theme.statusOk }}>Exported: {exported.length}</span>
         </div>
       </WebCard>
@@ -291,7 +291,7 @@ export function SapStaging() {
                 onClick={() => void markReady()}
                 disabled={workflow.isMutating}
                 className="flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-lg text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2"
-                style={{ backgroundColor: "#6366f1", outlineColor: theme.accentBlue }}
+                style={{ backgroundColor: "#0a84ff", outlineColor: theme.accentBlue }}
               >
                 <Check className="w-3 h-3" /> {workflow.isMutating ? "Saving…" : "Mark Ready"}
               </button>

@@ -299,16 +299,16 @@ export function RemReports() {
           </button>
           <button onClick={exportReport} disabled={isLoading || hasError || !report}
             className="px-3 py-2 rounded-lg text-sm font-bold text-white disabled:opacity-40"
-            style={{ backgroundColor: "#6366f1" }}>
+            style={{ backgroundColor: "#0a84ff" }}>
             Export XLSX
           </button>
         </div>
       </div>
 
-      <WebCard className="p-3 border-l-4" style={{ borderColor: "#8b5cf6", backgroundColor: theme.cardBg }}>
+      <WebCard className="p-3 border-l-4" style={{ borderColor: "#aeb5c1", backgroundColor: theme.cardBg }}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4" style={{ color: "#8b5cf6" }} />
+            <Calendar className="h-4 w-4" style={{ color: "#aeb5c1" }} />
             <span className="text-sm font-medium" style={{ color: theme.textPrimary }}>
               {currentPeriod.type.charAt(0).toUpperCase() + currentPeriod.type.slice(1)} Report
             </span>
@@ -362,10 +362,10 @@ export function RemReports() {
       {!isLoading && !hasError && report && (
         <>
           <div className="grid grid-cols-2 gap-3">
-            <DashCard onClick={() => inspect("TOTAL (Current Snapshot)", data.analyzers)} label="TOTAL (Current Snapshot)" value={total} icon="🔬" color="#6366f1" />
+            <DashCard onClick={() => inspect("TOTAL (Current Snapshot)", data.analyzers)} label="TOTAL (Current Snapshot)" value={total} icon="🔬" color="#0a84ff" />
             <DashCard onClick={() => inspect("ACTIVE (Current Snapshot)", data.analyzers.filter(a => !a.isComplete))} label="ACTIVE (Current Snapshot)" value={active} icon="🔧" color="#f59e0b" />
             <DashCard onClick={() => inspect("COMPLETED (Current Snapshot)", data.analyzers.filter(a => a.isComplete))} label="COMPLETED (Current Snapshot)" value={completed} icon="✅" color={theme.statusOk} />
-            <DashCard onClick={() => inspect("LVCC IN PERIOD", periodActivity.lvccItems)} label="LVCC IN PERIOD" value={periodActivity.lvccItems.length} icon="📋" color="#8b5cf6" />
+            <DashCard onClick={() => inspect("LVCC IN PERIOD", periodActivity.lvccItems)} label="LVCC IN PERIOD" value={periodActivity.lvccItems.length} icon="📋" color="#aeb5c1" />
           </div>
 
           <RemInfoCard title="Period date coverage" data={{analyzers:data.analyzers,lvcc:data.lvccItems}} className="p-4 border-l-4" style={{ borderColor: theme.accentBlue, backgroundColor: theme.cardBg }}>

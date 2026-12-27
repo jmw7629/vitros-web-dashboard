@@ -86,10 +86,10 @@ export function Reports() {
       )}
 
       <div className="grid grid-cols-2 gap-3">
-        <DashCard onClick={() => inspect("TOTAL", data.analyzers)} label="TOTAL" value={total} icon="🔬" color="#6366f1" />
+        <DashCard onClick={() => inspect("TOTAL", data.analyzers)} label="TOTAL" value={total} icon="🔬" color="#0a84ff" />
         <DashCard onClick={() => inspect("ACTIVE", data.analyzers.filter(a => !a.isComplete))} label="ACTIVE" value={active} icon="🔧" color="#f59e0b" />
         <DashCard onClick={() => inspect("COMPLETED", data.analyzers.filter(a => a.isComplete))} label="COMPLETED" value={completed} icon="✅" color={theme.statusOk} />
-        <DashCard onClick={() => inspect("LVCC", data.lvccItems)} label="LVCC" value={data.lvccItems.length} icon="📋" color="#8b5cf6" />
+        <DashCard onClick={() => inspect("LVCC", data.lvccItems)} label="LVCC" value={data.lvccItems.length} icon="📋" color="#aeb5c1" />
       </div>
 
       <RemInfoCard title="Completion" data={data.analyzers} className="p-4">
@@ -103,7 +103,7 @@ export function Reports() {
         onClick={exportReport}
         disabled={data.isLoading || !!data.error}
         className="w-full py-3 rounded-xl text-sm font-bold text-white disabled:opacity-40"
-        style={{ backgroundColor: "#6366f1" }}
+        style={{ backgroundColor: "#0a84ff" }}
       >
         {data.isLoading ? "Loading authoritative REM data…" : "Export WIP and LVCC Progress"}
       </button>

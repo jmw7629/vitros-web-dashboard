@@ -41,12 +41,12 @@ export function WeeklyNotes() {
           <RemInfoCard title={`Week ${note.weekNumber} notes`} data={note} key={note._id || `${note.weekStart}-${note.weekNumber}`} className="p-4">
             <div className="flex items-center gap-2 mb-2">
               <span className="text-sm font-bold" style={{ color: theme.textPrimary }}>Week {note.weekNumber}</span>
-              <StatusBadge text={note.quarter} color="#8b5cf6" />
+              <StatusBadge text={note.quarter} color="#aeb5c1" />
               <span className="ml-auto text-[10px]" style={{ color: theme.textMuted }}>{note.weekStart}</span>
             </div>
             {note.notes.map((n, j) => (
               <div key={`${note._id || note.weekStart}-${j}`} className="py-1.5 border-b last:border-0" style={{ borderColor: theme.cardBorder }}>
-                {n.product && <StatusBadge text={n.product} color="#6366f1" />}
+                {n.product && <StatusBadge text={n.product} color="#0a84ff" />}
                 <p className="text-sm mt-1 whitespace-pre-wrap" style={{ color: theme.textPrimary }}>{n.content}</p>
               </div>
             ))}

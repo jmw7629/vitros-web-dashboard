@@ -235,7 +235,7 @@ export function BulkImport() {
 
       <WebCard className="p-6 text-center">
         <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center" style={{ backgroundColor: "#6366f122" }}>
-          {busy ? <RefreshCw className="w-8 h-8 animate-spin" style={{ color: "#6366f1" }} /> : <Upload className="w-8 h-8" style={{ color: "#6366f1" }} />}
+          {busy ? <RefreshCw className="w-8 h-8 animate-spin" style={{ color: "#0a84ff" }} /> : <Upload className="w-8 h-8" style={{ color: "#0a84ff" }} />}
         </div>
         <h3 className="text-base font-bold mb-1" style={{ color: theme.textPrimary }}>Upload REM Data</h3>
         <p className="text-sm mb-4" style={{ color: theme.textSecondary }}>
@@ -246,7 +246,7 @@ export function BulkImport() {
           disabled={busy}
           onClick={() => inputRef.current?.click()}
           className="px-6 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-50"
-          style={{ backgroundColor: "#6366f1" }}
+          style={{ backgroundColor: "#0a84ff" }}
         >
           {busy ? "Working…" : "Choose File"}
         </button>
@@ -268,7 +268,7 @@ export function BulkImport() {
       {preview && (
         <WebCard className="p-4">
           <div className="flex items-center gap-2 mb-3">
-            <FileSpreadsheet className="w-4 h-4" style={{ color: "#6366f1" }} />
+            <FileSpreadsheet className="w-4 h-4" style={{ color: "#0a84ff" }} />
             <h3 className="text-sm font-bold" style={{ color: theme.textPrimary }}>Authoritative Import Preview</h3>
           </div>
           <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs mb-4">
@@ -297,7 +297,7 @@ export function BulkImport() {
             <button type="button" onClick={() => setPreview(null)} disabled={busy} className="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold border disabled:opacity-50" style={{ borderColor: theme.cardBorder, color: theme.textSecondary }}>
               Cancel
             </button>
-            <button type="button" onClick={() => void applyPreview()} disabled={busy} className="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-50" style={{ backgroundColor: "#6366f1" }}>
+            <button type="button" onClick={() => void applyPreview()} disabled={busy} className="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-50" style={{ backgroundColor: "#0a84ff" }}>
               Apply Authoritative REM Update
             </button>
           </div>

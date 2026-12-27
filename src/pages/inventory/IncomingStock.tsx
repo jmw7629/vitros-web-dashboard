@@ -616,7 +616,7 @@ If unreadable, return: {"docType":"unknown","poNumber":"","deliveryNumber":"","t
         </label>
         <div className="relative mt-2">
           <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl border cursor-pointer"
-            style={{ borderColor: empOpen ? "#6366f1" : theme.cardBorder, backgroundColor: "#111827" }}
+            style={{ borderColor: empOpen ? "#0a84ff" : theme.cardBorder, backgroundColor: "#111827" }}
             onClick={() => setEmpOpen(!empOpen)}>
             <Search className="w-4 h-4 flex-shrink-0" style={{ color: theme.textMuted }} />
             <input className="flex-1 bg-transparent text-sm outline-none" style={{ color: theme.textPrimary }}
@@ -641,12 +641,12 @@ If unreadable, return: {"docType":"unknown","poNumber":"","deliveryNumber":"","t
                   className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-white/[0.05] text-left border-b last:border-0"
                   style={{ borderColor: theme.cardBorder }}>
                   <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0"
-                    style={{ backgroundColor: "#6366f1" }}>{emp.initials}</div>
+                    style={{ backgroundColor: "#0a84ff" }}>{emp.initials}</div>
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium" style={{ color: theme.textPrimary }}>{emp.name}</div>
                     {emp.email && <div className="text-[10px] truncate" style={{ color: theme.textMuted }}>{emp.email}</div>}
                   </div>
-                  {employee === emp.name && <Check className="w-4 h-4" style={{ color: "#6366f1" }} />}
+                  {employee === emp.name && <Check className="w-4 h-4" style={{ color: "#0a84ff" }} />}
                 </button>
               ))}
             </div>
@@ -673,8 +673,8 @@ If unreadable, return: {"docType":"unknown","poNumber":"","deliveryNumber":"","t
               if (m === "upload") setTimeout(() => fileRef.current?.click(), 100);
             }}
               className="flex flex-col items-center gap-1.5 py-4 px-3 rounded-xl border-2 transition-all"
-              style={{ borderColor: mode === m ? "#6366f1" : theme.cardBorder, backgroundColor: mode === m ? "#6366f115" : theme.cardBg }}>
-              <div style={{ color: mode === m ? "#6366f1" : theme.textSecondary }}>{icon}</div>
+              style={{ borderColor: mode === m ? "#0a84ff" : theme.cardBorder, backgroundColor: mode === m ? "#6366f115" : theme.cardBg }}>
+              <div style={{ color: mode === m ? "#0a84ff" : theme.textSecondary }}>{icon}</div>
               <span className="text-xs font-bold" style={{ color: theme.textPrimary }}>{label}</span>
               <span className="text-[10px]" style={{ color: theme.textMuted }}>{sub}</span>
             </button>
@@ -688,7 +688,7 @@ If unreadable, return: {"docType":"unknown","poNumber":"","deliveryNumber":"","t
       {scanning && (
         <WebCard className="p-4">
           <div className="flex items-center gap-3">
-            <Loader2 className="w-5 h-5 animate-spin" style={{ color: "#6366f1" }} />
+            <Loader2 className="w-5 h-5 animate-spin" style={{ color: "#0a84ff" }} />
             <span className="text-sm font-medium" style={{ color: theme.textPrimary }}>{scanStep}</span>
           </div>
         </WebCard>
@@ -696,7 +696,7 @@ If unreadable, return: {"docType":"unknown","poNumber":"","deliveryNumber":"","t
       {scanStep && !scanning && (
         <div className="px-3 py-2 rounded-lg text-xs" style={{
           backgroundColor: scanStep.startsWith("✅") ? "#22c55e15" : scanStep.startsWith("⚠") || scanStep.startsWith("❌") ? "#f59e0b15" : "#6366f115",
-          color: scanStep.startsWith("✅") ? "#22c55e" : scanStep.startsWith("⚠") || scanStep.startsWith("❌") ? "#f59e0b" : "#6366f1",
+          color: scanStep.startsWith("✅") ? "#22c55e" : scanStep.startsWith("⚠") || scanStep.startsWith("❌") ? "#f59e0b" : "#0a84ff",
         }}>{scanStep}</div>
       )}
 
@@ -777,7 +777,7 @@ If unreadable, return: {"docType":"unknown","poNumber":"","deliveryNumber":"","t
             </div>
             <button onClick={addManual} disabled={!manualMatch || !manualQty}
               className="w-full py-2.5 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-2 disabled:opacity-40"
-              style={{ backgroundColor: "#6366f1" }}>
+              style={{ backgroundColor: "#0a84ff" }}>
               <Plus className="w-4 h-4" /> Add to Receiving List
             </button>
           </WebCard>
@@ -801,7 +801,7 @@ If unreadable, return: {"docType":"unknown","poNumber":"","deliveryNumber":"","t
               setTimeout(() => { setEditIdx(lines.length); setEditPN(""); }, 50);
             }}
               className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold border hover:bg-white/5"
-              style={{ borderColor: theme.cardBorder, color: "#6366f1" }}>
+              style={{ borderColor: theme.cardBorder, color: "#0a84ff" }}>
               <Plus className="w-3 h-3" /> Add
             </button>
           </div>
@@ -844,7 +844,7 @@ If unreadable, return: {"docType":"unknown","poNumber":"","deliveryNumber":"","t
                         <td className="px-3 py-2">
                           <button onClick={() => toggleLine(i)}
                             className="w-5 h-5 rounded border flex items-center justify-center"
-                            style={{ borderColor: line.selected ? "#6366f1" : theme.cardBorder, backgroundColor: line.selected ? "#6366f1" : "transparent" }}>
+                            style={{ borderColor: line.selected ? "#0a84ff" : theme.cardBorder, backgroundColor: line.selected ? "#0a84ff" : "transparent" }}>
                             {line.selected && <Check className="w-3 h-3 text-white" />}
                           </button>
                         </td>
@@ -853,7 +853,7 @@ If unreadable, return: {"docType":"unknown","poNumber":"","deliveryNumber":"","t
                           {editIdx === i ? (
                             <div className="flex items-center gap-1">
                               <input autoFocus className="w-24 px-2 py-1 rounded border text-xs font-mono font-bold uppercase"
-                                style={{ borderColor: "#6366f1", backgroundColor: "#111827", color: theme.textPrimary, outline: "none" }}
+                                style={{ borderColor: "#0a84ff", backgroundColor: "#111827", color: theme.textPrimary, outline: "none" }}
                                 value={editPN} onChange={e => setEditPN(e.target.value)}
                                 onKeyDown={e => { if (e.key === "Enter") saveEdit(i); if (e.key === "Escape") setEditIdx(null); }} placeholder="Part #" />
                               <button onClick={() => saveEdit(i)} className="p-1 rounded hover:bg-white/10"><Check className="w-3.5 h-3.5" style={{ color: "#22c55e" }} /></button>
@@ -865,7 +865,7 @@ If unreadable, return: {"docType":"unknown","poNumber":"","deliveryNumber":"","t
                                 {line.partNumber || <span style={{ color: theme.textMuted }}>—</span>}
                               </span>
                               <button onClick={() => startEdit(i)} className="p-0.5 rounded opacity-40 hover:opacity-100" title="Edit">
-                                <Pencil className="w-3 h-3" style={{ color: "#6366f1" }} />
+                                <Pencil className="w-3 h-3" style={{ color: "#0a84ff" }} />
                               </button>
                               {line.partNumber_raw && line.partNumber_raw !== line.partNumber && (
                                 <span className="text-[9px]" style={{ color: theme.textMuted }}>OCR: {line.partNumber_raw}</span>
@@ -877,7 +877,7 @@ If unreadable, return: {"docType":"unknown","poNumber":"","deliveryNumber":"","t
                           {editDescIdx === i ? (
                             <div className="flex items-center gap-1">
                               <input autoFocus className="w-40 px-2 py-1 rounded border text-xs"
-                                style={{ borderColor: "#6366f1", backgroundColor: "#111827", color: theme.textPrimary, outline: "none" }}
+                                style={{ borderColor: "#0a84ff", backgroundColor: "#111827", color: theme.textPrimary, outline: "none" }}
                                 value={editDesc} onChange={e => setEditDesc(e.target.value)}
                                 onKeyDown={e => { if (e.key === "Enter") saveDescEdit(i); if (e.key === "Escape") setEditDescIdx(null); }}
                                 placeholder="Description" />
@@ -888,7 +888,7 @@ If unreadable, return: {"docType":"unknown","poNumber":"","deliveryNumber":"","t
                             <div className="flex items-center gap-1">
                               <span className="truncate block max-w-[180px]">{line.description || <span style={{ color: theme.textMuted }}>—</span>}</span>
                               <button onClick={() => startDescEdit(i)} className="p-0.5 rounded opacity-40 hover:opacity-100 flex-shrink-0" title="Edit description">
-                                <Pencil className="w-3 h-3" style={{ color: "#6366f1" }} />
+                                <Pencil className="w-3 h-3" style={{ color: "#0a84ff" }} />
                               </button>
                             </div>
                           )}

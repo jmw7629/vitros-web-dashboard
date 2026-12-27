@@ -41,7 +41,7 @@ export function StaffTraining() {
       )}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <DashCard onClick={() => inspect("PLANNED STAFF", staff)} label="PLANNED STAFF" value={isLoading ? "…" : staff.length} icon="👥" color="#6366f1" />
+        <DashCard onClick={() => inspect("PLANNED STAFF", staff)} label="PLANNED STAFF" value={isLoading ? "…" : staff.length} icon="👥" color="#0a84ff" />
         <DashCard onClick={() => inspect("TOTAL FTE", staff)} label="TOTAL FTE" value={isLoading ? "…" : Math.round(summary.totalFte * 100) / 100} icon="⚙️" color="#22d3ee" />
         <DashCard onClick={() => inspect("IN TRAINING", staff.filter(s => Boolean(s.trainingUntil || s.completeAfter)))} label="IN TRAINING" value={isLoading ? "…" : summary.inTraining} icon="🎓" color="#f59e0b" />
         <DashCard onClick={() => inspect("SKILL DATA", staff.filter(s => s.skills.length > 0 || s.certifications.length > 0))} label="SKILL DATA" value={isLoading ? "…" : summary.qualified} icon="✅" color={theme.statusOk} />
@@ -68,7 +68,7 @@ export function StaffTraining() {
               return (
                 <button type="button" onClick={() => inspect(member.name, [member])} key={member._id} className="w-full text-left px-4 py-3">
                   <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-full flex shrink-0 items-center justify-center text-xs font-bold text-white" style={{ backgroundColor: "#6366f1" }} aria-hidden="true">
+                    <div className="w-10 h-10 rounded-full flex shrink-0 items-center justify-center text-xs font-bold text-white" style={{ backgroundColor: "#0a84ff" }} aria-hidden="true">
                       {initials(member.name) || "REM"}
                     </div>
                     <div className="min-w-0 flex-1">
