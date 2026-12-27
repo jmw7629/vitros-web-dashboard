@@ -135,7 +135,7 @@ export function Whiteboard() {
         <p className="text-slate-400">{pretty} · where everyone is working today</p>
       </header>
 
-      <section aria-labelledby="my-card" className="space-y-4 rounded-2xl border border-white/10 bg-slate-800/60 p-5">
+      <section aria-labelledby="my-card" className="space-y-4 exec-surface rounded-2xl bg-slate-800/60 p-5">
         <h2 id="my-card" className="text-lg font-semibold text-white">{mine ? "My card today" : "Start my day"}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block space-y-1.5">
@@ -195,7 +195,7 @@ export function Whiteboard() {
             {entries.map((e) => {
               const blocked = e.status === "blocked";
               return (
-                <li key={e._id} className={`space-y-3 rounded-2xl border bg-slate-800/60 p-4 ${e.mine ? "border-indigo-400/50" : "border-white/10"}`}>
+                <li key={e._id} className={`exec-surface space-y-3 rounded-2xl bg-slate-800/60 p-4 ${e.mine ? "ring-1 ring-indigo-400/60" : ""}`}>
                   <div className="flex items-center gap-3">
                     <span className="grid h-10 w-10 place-items-center rounded-full bg-indigo-500/25 text-sm font-bold text-indigo-100">{e.initials}</span>
                     <div className="min-w-0 flex-1">

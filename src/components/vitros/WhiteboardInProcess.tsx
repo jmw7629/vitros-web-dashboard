@@ -84,7 +84,7 @@ export function WhiteboardInProcess({ data, onIt, myZone, myUnit, mySerials, onJ
     return (
       <li key={u._id}>
         <button type="button" onClick={() => open(u, zone)}
-          className={`w-full rounded-xl border p-3 text-left transition hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400 ${isMine ? "border-indigo-400/60 bg-indigo-500/10" : "border-white/10 bg-slate-800/70 hover:border-indigo-400/50"}`}>
+          className={`w-full rounded-xl border p-3 text-left transition hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400 ${isMine ? "border-indigo-400/60 bg-indigo-500/10" : "exec-surface border-transparent bg-slate-800/70"}`}>
           <div className="flex items-center justify-between gap-2">
             <span className="font-mono text-sm font-semibold text-white">{u.serialNumber}</span>
             <span className="text-xs font-semibold text-indigo-200">{overallText(zone.kind, u.stageProgress)}</span>
@@ -127,7 +127,7 @@ export function WhiteboardInProcess({ data, onIt, myZone, myUnit, mySerials, onJ
             <div className="space-y-3">
               <h2 id="in-process" className="text-lg font-semibold text-white">Your zone · {myZone.key} <span className="font-normal text-slate-400">{myUnits.length} in process</span></h2>
               {mine && (
-                <div className="space-y-3 rounded-2xl border border-indigo-400/40 bg-indigo-500/10 p-4">
+                <div className="exec-surface space-y-3 rounded-2xl bg-indigo-500/10 p-4 ring-1 ring-indigo-400/40">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <p className="font-mono text-xl font-semibold text-white">{mine.serialNumber}</p>

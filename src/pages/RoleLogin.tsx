@@ -101,7 +101,7 @@ export function RoleLogin() {
       <div className="flex-1 flex items-center justify-center p-4">
         <div className="w-full max-w-lg">
           <div className="text-center mb-10">
-            <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-500 to-blue-700 rounded-2xl mb-5 shadow-2xl shadow-blue-500/30">
+            <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-500 to-blue-700 rounded-[22px] mb-5 exec-mark">
               <Box className="w-10 h-10 text-white" />
             </div>
             <h1 className="text-4xl font-bold text-white tracking-tight">
@@ -117,7 +117,7 @@ export function RoleLogin() {
             </div>
           </div>
 
-          <div className="bg-white/[0.07] backdrop-blur-md rounded-2xl border border-white/10 p-8 shadow-2xl">
+          <div className="exec-surface exec-dialog bg-white/[0.07] backdrop-blur-xl rounded-2xl p-8">
             <h2 className="text-xl font-semibold text-white text-center mb-2">
               Welcome
             </h2>
@@ -131,9 +131,9 @@ export function RoleLogin() {
                 ref={superuserButtonRef}
                 onClick={handleSuperuserClick}
                 disabled={isSubmitting}
-                className="w-full flex items-center gap-5 p-5 rounded-xl bg-gradient-to-r from-purple-600/20 to-blue-600/20 border border-purple-500/25 hover:from-purple-600/30 hover:to-blue-600/30 hover:border-purple-400/40 transition-all duration-200 group disabled:cursor-wait disabled:opacity-60"
+                className="exec-surface w-full flex items-center gap-5 p-5 rounded-xl bg-gradient-to-r from-purple-600/20 to-blue-600/20 border border-purple-500/25 hover:from-purple-600/30 hover:to-blue-600/30 hover:border-purple-400/40 transition-all duration-200 group disabled:cursor-wait disabled:opacity-60"
               >
-                <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-200">
+                <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-blue-600 rounded-xl flex items-center justify-center icon-3d group-hover:scale-105 transition-transform duration-200">
                   <Shield className="w-7 h-7 text-white" />
                 </div>
                 <div className="text-left flex-1">
@@ -156,9 +156,9 @@ export function RoleLogin() {
                 disabled={isSubmitting}
                 aria-busy={isSubmitting && showEngineer}
                 aria-describedby={showEngineer && engineerError ? "engineer-login-error" : undefined}
-                className="w-full flex items-center gap-5 p-5 rounded-xl bg-gradient-to-r from-emerald-600/20 to-teal-600/20 border border-emerald-500/25 hover:from-emerald-600/30 hover:to-teal-600/30 hover:border-emerald-400/40 transition-all duration-200 group disabled:cursor-wait disabled:opacity-60"
+                className="exec-surface w-full flex items-center gap-5 p-5 rounded-xl bg-gradient-to-r from-emerald-600/20 to-teal-600/20 border border-emerald-500/25 hover:from-emerald-600/30 hover:to-teal-600/30 hover:border-emerald-400/40 transition-all duration-200 group disabled:cursor-wait disabled:opacity-60"
               >
-                <div className="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-200">
+                <div className="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center icon-3d group-hover:scale-105 transition-transform duration-200">
                   <Wrench className="w-7 h-7 text-white" />
                 </div>
                 <div className="text-left flex-1">
@@ -178,9 +178,9 @@ export function RoleLogin() {
                 type="button"
                 onClick={() => handleEngineerClick(true)}
                 disabled={isSubmitting}
-                className="w-full flex items-center gap-5 p-5 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-600/20 border border-amber-500/25 hover:from-amber-500/30 hover:to-orange-600/30 hover:border-amber-400/40 transition-all duration-200 group disabled:cursor-wait disabled:opacity-60"
+                className="exec-surface w-full flex items-center gap-5 p-5 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-600/20 border border-amber-500/25 hover:from-amber-500/30 hover:to-orange-600/30 hover:border-amber-400/40 transition-all duration-200 group disabled:cursor-wait disabled:opacity-60"
               >
-                <div className="w-14 h-14 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-200">
+                <div className="w-14 h-14 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl flex items-center justify-center icon-3d group-hover:scale-105 transition-transform duration-200">
                   <ClipboardList className="w-7 h-7 text-white" />
                 </div>
                 <div className="text-left flex-1">

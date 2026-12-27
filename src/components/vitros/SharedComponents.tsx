@@ -168,7 +168,7 @@ export function WebCard({ children, className, style, onClick }: {
   onClick?: React.MouseEventHandler<HTMLDivElement>;
 }) {
   return (
-    <div onClick={onClick} className={cn("rounded-xl", className)}
+    <div onClick={onClick} className={cn("exec-surface rounded-xl", className)}
       style={{ backgroundColor: theme.cardBg, ...style }}>
       {children}
     </div>

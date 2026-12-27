@@ -434,3 +434,123 @@ button:focus-visible > .menu-glyph,
 @media (prefers-reduced-motion: reduce) {
   .menu-glyph, .menu-glyph::after { animation: none; transition: none; }
 }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Executive layer — macOS-style depth over the existing layout and theme tokens.
+   Surfaces are lit from above (highlight on the top edge, layered shadow below),
+   bars are frosted glass, and interactive surfaces lift under the pointer.
+   Every colour derives from the active palette's --v-* tokens.
+   ════════════════════════════════════════════════════════════════════════════ */
+:root {
+  --exec-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+  --exec-radius: 16px;
+  --exec-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --exec-edge: color-mix(in srgb, var(--v-textPrimary, #f1f5f9) 9%, transparent);
+  --exec-highlight: color-mix(in srgb, #fff 14%, transparent);
+  --exec-shadow:
+    0 0.5px 0 0 var(--exec-highlight) inset,
+    0 0 0 0.5px var(--exec-edge),
+    0 1px 2px rgb(0 0 0 / 0.18),
+    0 6px 16px -6px rgb(0 0 0 / 0.35),
+    0 22px 44px -22px rgb(0 0 0 / 0.55);
+  --exec-shadow-lift:
+    0 0.5px 0 0 var(--exec-highlight) inset,
+    0 0 0 0.5px color-mix(in srgb, var(--v-accentBlue, #6366f1) 35%, var(--exec-edge)),
+    0 2px 4px rgb(0 0 0 / 0.2),
+    0 14px 28px -10px rgb(0 0 0 / 0.45),
+    0 34px 64px -28px rgb(0 0 0 / 0.6);
+}
+
+body {
+  font-family: var(--exec-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "ss01", "cv11";
+}
+h1, h2, h3 { letter-spacing: -0.022em; }
+h1 { font-weight: 700; }
+.font-black, .font-extrabold { letter-spacing: -0.02em; }
+/* Figures line up in tables and KPIs. */
+.text-2xl, .text-3xl, .text-4xl, td, .tabular { font-variant-numeric: tabular-nums; }
+
+/* The window behind everything: a soft key light over the page colour. */
+.exec-canvas {
+  background-color: var(--v-pageBg, #0c111b);
+  background-image:
+    radial-gradient(1200px 600px at 15% -10%, color-mix(in srgb, var(--v-accentBlue, #6366f1) 16%, transparent), transparent 70%),
+    radial-gradient(900px 500px at 100% 0%, color-mix(in srgb, var(--v-iconPurple, #8b5cf6) 11%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, #fff 2%, transparent), transparent 40%);
+  background-attachment: fixed;
+}
+
+/* A raised panel: card colour, a faint top sheen, a hairline edge and a soft cast shadow. */
+.exec-surface {
+  border-radius: var(--exec-radius);
+  background-image: linear-gradient(180deg, color-mix(in srgb, #fff 5%, transparent), transparent 46%);
+  box-shadow: var(--exec-shadow);
+  transition: transform 260ms var(--exec-ease), box-shadow 260ms var(--exec-ease);
+}
+.exec-surface:is([onclick], :has(> button:only-child)):hover,
+button.exec-surface:hover, a.exec-surface:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--exec-shadow-lift);
+}
+
+/* Frosted vibrancy for bars and sheets. */
+.exec-glass {
+  background-color: color-mix(in srgb, var(--v-navBg, #0f172a) 72%, transparent) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border-color: var(--exec-edge) !important;
+  box-shadow: 0 0.5px 0 0 var(--exec-highlight) inset, 0 8px 24px -16px rgb(0 0 0 / 0.6);
+}
+.exec-sheet {
+  background-color: color-mix(in srgb, var(--v-sidebarBg, #0f172a) 80%, transparent) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(190%);
+  box-shadow: 0.5px 0 0 0 var(--exec-edge), 24px 0 60px -20px rgb(0 0 0 / 0.65);
+}
+.exec-dialog {
+  border-radius: 20px !important;
+  border-color: var(--exec-edge) !important;
+  background-image: linear-gradient(180deg, color-mix(in srgb, #fff 6%, transparent), transparent 30%);
+  box-shadow: 0 0.5px 0 0 var(--exec-highlight) inset, 0 0 0 0.5px var(--exec-edge), 0 40px 90px -30px rgb(0 0 0 / 0.75) !important;
+}
+
+/* The app mark in the title bar: a lit, bevelled tile. */
+.exec-mark {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    inset 0 -2px 3px rgb(0 0 0 / 0.25),
+    0 2px 6px -1px rgb(0 0 0 / 0.5),
+    0 0 18px -4px color-mix(in srgb, var(--v-accentBlue, #6366f1) 70%, transparent);
+}
+
+/* KPI tiles: the same lit surface as cards, keeping their coloured accent edge. */
+.card-embossed.card-embossed {
+  border-top-width: 0; border-right-width: 0; border-bottom-width: 0;
+  border-radius: var(--exec-radius);
+  background-image: linear-gradient(180deg, color-mix(in srgb, #fff 6%, transparent), transparent 50%);
+  box-shadow: var(--exec-shadow);
+  transition: transform 260ms var(--exec-ease), box-shadow 260ms var(--exec-ease);
+}
+.card-embossed.card-embossed:hover { transform: translateY(-2px); box-shadow: var(--exec-shadow-lift); }
+
+/* Primary actions: glossy and pressable, like a macOS default button. */
+button:is(.bg-indigo-600, .bg-emerald-600, .bg-sky-600, .bg-rose-600) {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 55%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -1px 0 rgb(0 0 0 / 0.2), 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 14px -6px rgb(0 0 0 / 0.5);
+  transition: transform 140ms var(--exec-ease), box-shadow 140ms var(--exec-ease), filter 140ms;
+}
+button:is(.bg-indigo-600, .bg-emerald-600, .bg-sky-600, .bg-rose-600):hover:not(:disabled) { filter: brightness(1.08); }
+button:is(.bg-indigo-600, .bg-emerald-600, .bg-sky-600, .bg-rose-600):active:not(:disabled) { transform: translateY(1px) scale(0.99); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35); }
+
+@media (prefers-reduced-motion: reduce) {
+  .exec-surface, .card-embossed.card-embossed, button:is(.bg-indigo-600, .bg-emerald-600, .bg-sky-600, .bg-rose-600) { transition: none; }
+  .exec-surface:hover, .card-embossed.card-embossed:hover { transform: none; }
+}
+@media print {
+  .exec-canvas { background-image: none; }
+  .exec-surface, .card-embossed.card-embossed { box-shadow: none; background-image: none; }
+}
