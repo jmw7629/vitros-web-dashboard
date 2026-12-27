@@ -45,6 +45,24 @@ jobs:
             echo "mode=none" >> "$GITHUB_OUTPUT"
             echo "::notice::No Convex deployment secret is configured; skipping deploy."
           fi
+      - name: Check the deploy key's shape
+        if: steps.target.outputs.mode == 'cloud'
+        # Names what kind of value is saved. Never prints any part of it.
+        run: |
+          case "$CONVEX_DEPLOY_KEY" in
+            *[[:space:]]*) problem="contains a space or line break" ;;
+            prod:*"|"?*) exit 0 ;;
+            preview:*) problem="is a preview key, not a production key" ;;
+            dev:*) problem="is a development key, not a production key" ;;
+            project:*) problem="is a project token, not a production deploy key" ;;
+            http://*|https://*) problem="is a web address, not a key" ;;
+            prod:*) problem="is a deployment name or an incomplete key: nothing follows a | character" ;;
+            ey*) problem="is only the second half of the key: the part up to and including | is missing" ;;
+            *"|"*) problem="has no prod: prefix" ;;
+            *) problem="is not a deploy key (no prod: prefix and no | character)" ;;
+          esac
+          echo "::error::CONVEX_DEPLOY_KEY $problem. Expected prod:<deployment>|<token>, copied from the production deployment's Settings. An environment secret on convex-production overrides the repository secret."
+          exit 1
       - uses: actions/checkout@v4
         if: steps.target.outputs.mode != 'none'
       - uses: actions/setup-node@v4
