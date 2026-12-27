@@ -36,34 +36,35 @@ export interface ThemePalette {
 
 export const THEME_PALETTES: Record<string, ThemePalette> = {
   dark: {
-    label: "Dark",
-    emoji: "🌙",
-    pageBg: "#0c111b",
-    cardBg: "#1a2035",
-    cardBorder: "#1e293b",
-    textPrimary: "#f1f5f9",
-    textSecondary: "#94a3b8",
-    textMuted: "#64748b",
-    statusOk: "#12a573",
-    statusLow: "#EB9C26",
-    statusOut: "#ef4545",
-    statusOver: "#14b8d4",
-    accentBlue: "#6366f1",
-    iconPurple: "#8b5cf6",
-    warning: "#EB9C26",
-    chart1: "#21bda6",
-    chart2: "#f59e14",
-    chart3: "#14b8d4",
-    chart4: "#f54f66",
-    chart5: "#84cc16",
-    borderColor: "#1e293b",
-    sidebarBg: "#0f172a",
-    sidebarActiveBg: "#1e293b",
-    sidebarBorder: "#334155",
-    sidebarText: "#cbd5e1",
-    inputBg: "#111827",
-    navBg: "#0f172a",
-    navBorder: "#1e293b",
+    // Graphite: macOS space-grey surfaces, system blue for action, champagne for emphasis.
+    label: "Graphite",
+    emoji: "◼️",
+    pageBg: "#0a0a0c",
+    cardBg: "#1c1c1e",
+    cardBorder: "#2c2c2e",
+    textPrimary: "#f5f5f7",
+    textSecondary: "#a1a1a6",
+    textMuted: "#6e6e73",
+    statusOk: "#30d158",
+    statusLow: "#ff9f0a",
+    statusOut: "#ff453a",
+    statusOver: "#64d2ff",
+    accentBlue: "#0a84ff",
+    iconPurple: "#c8a165",
+    warning: "#ff9f0a",
+    chart1: "#0a84ff",
+    chart2: "#c8a165",
+    chart3: "#64d2ff",
+    chart4: "#ff375f",
+    chart5: "#30d158",
+    borderColor: "#2c2c2e",
+    sidebarBg: "#161618",
+    sidebarActiveBg: "#2c2c2e",
+    sidebarBorder: "#3a3a3c",
+    sidebarText: "#d1d1d6",
+    inputBg: "#111113",
+    navBg: "#161618",
+    navBorder: "#2c2c2e",
   },
   light: {
     label: "Light",
@@ -251,6 +252,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   // Apply theme CSS variables and tailwind dark class
   useEffect(() => {
     applyThemeCSSVars(palette);
+    document.documentElement.dataset.theme = themeMode;
     if (themeMode === "light") {
       document.documentElement.classList.remove("dark");
     } else {
