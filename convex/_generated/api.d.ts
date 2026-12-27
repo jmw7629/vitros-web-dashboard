@@ -30,6 +30,7 @@ import type * as dhrDocumentActions from "../dhrDocumentActions.js";
 import type * as dhrInventoryActions from "../dhrInventoryActions.js";
 import type * as employeeAccess from "../employeeAccess.js";
 import type * as employeeActions from "../employeeActions.js";
+import type * as employeeDuties from "../employeeDuties.js";
 import type * as employeeIdentity from "../employeeIdentity.js";
 import type * as employees from "../employees.js";
 import type * as enterpriseFileParser from "../enterpriseFileParser.js";
@@ -77,6 +78,7 @@ import type * as transactions from "../transactions.js";
 import type * as users from "../users.js";
 import type * as viktorTools from "../viktorTools.js";
 import type * as whiteboard from "../whiteboard.js";
+import type * as workZones from "../workZones.js";
 import type * as zenRuntime from "../zenRuntime.js";
 
 import type {
@@ -108,6 +110,7 @@ declare const fullApi: ApiFromModules<{
   dhrInventoryActions: typeof dhrInventoryActions;
   employeeAccess: typeof employeeAccess;
   employeeActions: typeof employeeActions;
+  employeeDuties: typeof employeeDuties;
   employeeIdentity: typeof employeeIdentity;
   employees: typeof employees;
   enterpriseFileParser: typeof enterpriseFileParser;
@@ -155,6 +158,7 @@ declare const fullApi: ApiFromModules<{
   users: typeof users;
   viktorTools: typeof viktorTools;
   whiteboard: typeof whiteboard;
+  workZones: typeof workZones;
   zenRuntime: typeof zenRuntime;
 }>;
 

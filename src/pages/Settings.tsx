@@ -1,9 +1,12 @@
+import { useQuery } from "convex/react";
 import { useEffect, useState } from "react";
+import { api } from "../../convex/_generated/api";
+import { EmployeeDutiesEditor } from "../components/EmployeeDutiesEditor";
 import { useConvexData } from "../hooks/useConvexData";
 import { useServerActions, type EditableSettingKey, type EnterpriseSettingRow } from "../hooks/useServerActions";
 import { WebCard, StatusBadge, theme } from "../components/vitros/SharedComponents";
 import { useRole } from "../hooks/useRole";
-import { Plus, Pencil, Power, X, Check, Shield, Lock } from "lucide-react";
+import { Plus, Pencil, Power, X, Check, Shield, Lock, ClipboardCheck } from "lucide-react";
 import { ConfigEditor } from "../components/ConfigEditor";
 
 const SETTING_DEFINITIONS: Array<{
@@ -47,6 +50,9 @@ export function Settings() {
   const { role, setRole } = useRole();
   const { listEditableSettings, updateEditableSetting } = useServerActions();
   const isAdmin = role === "superuser";
+  const duties = useQuery(api.employeeDuties.list, isAdmin ? {} : "skip");
+  const dutyOf = (id: string) => duties?.find((d) => d.employeeId === id) ?? null;
+  const [dutiesFor, setDutiesFor] = useState<string | null>(null);
   const [section, setSection] = useState<"views" | "people" | "sap" | "system">("views");
 
   // ── Enterprise operational settings ──
@@ -359,12 +365,20 @@ export function Settings() {
                     </div>
                     <div className="break-words text-xs" style={{ color: theme.textMuted }}>
                       {emp.initials}{emp.email ? ` · ${emp.email}` : ""}
+                      {isAdmin && dutyOf(emp._id)?.mainZone && <> · Main duty: {dutyOf(emp._id)!.mainZone}</>}
                     </div>
                   </div>
                   <div className="col-start-2 sm:col-auto"><StatusBadge text={emp.active ? "Active" : "Inactive"} color={emp.active ? theme.statusOk : theme.textMuted} /></div>
 
                   {isAdmin && (
                     <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => setDutiesFor(dutiesFor === emp._id ? null : emp._id)}
+                        className="p-1.5 rounded-lg hover:bg-white/[0.06] transition-colors"
+                        title="Duties" aria-label={"Duties for " + emp.name} aria-expanded={dutiesFor === emp._id}
+                      >
+                        <ClipboardCheck className="w-3.5 h-3.5" style={{ color: "#f59e0b" }} />
+                      </button>
                       <button
                         onClick={() => startEdit(emp)}
                         className="p-1.5 rounded-lg hover:bg-white/[0.06] transition-colors"
@@ -382,6 +396,10 @@ export function Settings() {
                     </div>
                   )}
                 </div>
+              )}
+
+              {isAdmin && dutiesFor === emp._id && (
+                <EmployeeDutiesEditor key={`${emp._id}:${dutyOf(emp._id)?.revision ?? 0}`} employeeId={emp._id} name={emp.name} duty={dutyOf(emp._id)} onDone={() => setDutiesFor(null)} />
               )}
 
               {isAdmin && confirmToggleId === emp._id && (

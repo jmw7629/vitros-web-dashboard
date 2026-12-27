@@ -4,10 +4,17 @@ import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { requireCapability } from "./authGuard";
 import { resolveServerIdentity } from "./roleIdentity";
+import { ZONE_KEYS } from "./workZones";
 
-/** The Whiteboard: each engineer's update for the day, one card per person per day. */
+/**
+ * The Whiteboard: each engineer's card for the day, one per person per day: the zone they are
+ * working in, the unit(s), an AM post and a PM post, and whether they are on track or blocked.
+ */
 
+// "done" and "out" are only read from cards saved before they were retired; new saves use the two below.
 const status = v.union(v.literal("on_track"), v.literal("blocked"), v.literal("done"), v.literal("out"));
+const postStatus = v.union(v.literal("on_track"), v.literal("blocked"));
+const POST_MAX = 1000;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 86_400_000;
 
@@ -16,7 +23,9 @@ const entry = v.object({
   day: v.string(),
   name: v.string(),
   initials: v.string(),
-  focus: v.string(),
+  zone: v.string(),
+  amPost: v.string(),
+  pmPost: v.string(),
   units: v.array(v.string()),
   status,
   mine: v.boolean(),
@@ -47,19 +56,24 @@ export const today = query({
     const rows = await ctx.db.query("whiteboardEntries").withIndex("by_day", (q) => q.eq("day", day)).take(200);
     return rows
       .sort((a, b) => a.name.localeCompare(b.name))
-      .map((r) => ({ _id: r._id, day: r.day, name: r.name, initials: r.initials, focus: r.focus, units: r.units, status: r.status, mine: r.userId === userId, revision: r.revision, updatedAt: r.updatedAt }));
+      .map((r) => ({ _id: r._id, day: r.day, name: r.name, initials: r.initials, zone: r.zone ?? "", amPost: r.amPost ?? r.focus, pmPost: r.pmPost ?? "", units: r.units, status: r.status, mine: r.userId === userId, revision: r.revision, updatedAt: r.updatedAt }));
   },
 });
 
 export const post = mutation({
-  args: { day: v.string(), focus: v.string(), units: v.array(v.string()), status, correlationId: v.string() },
+  args: { day: v.string(), zone: v.string(), amPost: v.string(), pmPost: v.string(), units: v.array(v.string()), status: postStatus, correlationId: v.string() },
   returns: v.object({ id: v.id("whiteboardEntries"), revision: v.number(), duplicate: v.boolean() }),
   handler: async (ctx, args) => {
     const userId = await requireCapability(ctx, "rem.write");
     checkDay(args.day);
-    const focus = args.focus.trim();
-    if (!focus && args.status !== "out") throw new ConvexError({ code: "EMPTY", message: "Say what you are working on today." });
-    if (focus.length > 1000) throw new ConvexError({ code: "TOO_LONG", message: "Keep the update under 1000 characters." });
+    const zone = args.zone.trim();
+    const amPost = args.amPost.trim();
+    const pmPost = args.pmPost.trim();
+    if (!ZONE_KEYS.has(zone)) throw new ConvexError({ code: "NO_ZONE", message: "Choose where you are working today." });
+    if (!amPost && !pmPost) throw new ConvexError({ code: "EMPTY", message: "Write your AM or PM post." });
+    if (amPost.length > POST_MAX || pmPost.length > POST_MAX) throw new ConvexError({ code: "TOO_LONG", message: `Keep each post under ${POST_MAX} characters.` });
+    // Kept for older readers of the card: the latest post is the card's summary line.
+    const focus = pmPost || amPost;
     const units = [...new Set(args.units.map((u) => u.trim().toUpperCase()).filter(Boolean))];
     if (units.length > 30 || units.some((u) => u.length > 40)) throw new ConvexError({ code: "TOO_MANY_UNITS", message: "List at most 30 units." });
     const correlationId = args.correlationId.trim();
@@ -74,15 +88,16 @@ export const post = mutation({
     const existing = await ctx.db.query("whiteboardEntries").withIndex("by_user_day", (q) => q.eq("userId", userId).eq("day", args.day)).unique();
     const { name, initials } = await author(ctx, userId);
     const now = Date.now();
-    const snapshot = (d: Pick<Doc<"whiteboardEntries">, "focus" | "units" | "status" | "revision">) => ({ focus: d.focus, units: d.units, status: d.status, revision: d.revision });
+    type Fields = Pick<Doc<"whiteboardEntries">, "focus" | "zone" | "amPost" | "pmPost" | "units" | "status" | "revision">;
+    const snapshot = (d: Fields) => ({ focus: d.focus, zone: d.zone, amPost: d.amPost, pmPost: d.pmPost, units: d.units, status: d.status, revision: d.revision });
     let id: Id<"whiteboardEntries">;
-    let next: Pick<Doc<"whiteboardEntries">, "focus" | "units" | "status" | "revision">;
+    let next: Fields;
     if (existing) {
-      next = { focus, units, status: args.status, revision: existing.revision + 1 };
+      next = { focus, zone, amPost, pmPost, units, status: args.status, revision: existing.revision + 1 };
       await ctx.db.patch(existing._id, { ...next, name, initials, updatedAt: now });
       id = existing._id;
     } else {
-      next = { focus, units, status: args.status, revision: 1 };
+      next = { focus, zone, amPost, pmPost, units, status: args.status, revision: 1 };
       id = await ctx.db.insert("whiteboardEntries", { ...next, userId, day: args.day, name, initials, createdAt: now, updatedAt: now });
     }
     await ctx.db.insert("whiteboardAudit", { entryId: id, actor: userId, at: now, correlationId, before: existing ? snapshot(existing) : undefined, after: snapshot(next) });
