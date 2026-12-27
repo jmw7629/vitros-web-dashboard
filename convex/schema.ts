@@ -123,6 +123,9 @@ export default defineSchema({
     name: v.string(),
     initials: v.string(),
     focus: v.string(),
+    zone: v.optional(v.string()),
+    amPost: v.optional(v.string()),
+    pmPost: v.optional(v.string()),
     units: v.array(v.string()),
     status: v.union(v.literal("on_track"), v.literal("blocked"), v.literal("done"), v.literal("out")),
     revision: v.number(),
@@ -135,8 +138,8 @@ export default defineSchema({
     actor: v.id("users"),
     at: v.number(),
     correlationId: v.string(),
-    before: v.optional(v.object({ focus: v.string(), units: v.array(v.string()), status: v.string(), revision: v.number() })),
-    after: v.object({ focus: v.string(), units: v.array(v.string()), status: v.string(), revision: v.number() }),
+    before: v.optional(v.object({ focus: v.string(), zone: v.optional(v.string()), amPost: v.optional(v.string()), pmPost: v.optional(v.string()), units: v.array(v.string()), status: v.string(), revision: v.number() })),
+    after: v.object({ focus: v.string(), zone: v.optional(v.string()), amPost: v.optional(v.string()), pmPost: v.optional(v.string()), units: v.array(v.string()), status: v.string(), revision: v.number() }),
   }).index("by_correlationId", ["correlationId"]).index("by_entry", ["entryId"]),
 
   employees: defineTable({
