@@ -40,6 +40,7 @@ export function Whiteboard() {
   const entries = useQuery(api.whiteboard.today, { day });
   const post = useMutation(api.whiteboard.post);
   const rem = useRemCoreData();
+  const duty = useQuery(api.employeeDuties.mine, {});
   const mine = useMemo(() => entries?.find((e) => e.mine), [entries]);
 
   const [zoneKey, setZoneKey] = useState(() => localStorage.getItem(LAST_ZONE) ?? "");
@@ -54,8 +55,8 @@ export function Whiteboard() {
 
   // Fill the form from my saved card once per revision, without clobbering typing.
   useEffect(() => {
-    const key = mine ? `${mine._id}:${mine.revision}` : `none:${day}`;
-    if (key === loadedRev || entries === undefined) return;
+    const key = mine ? `${mine._id}:${mine.revision}` : `none:${day}:${duty?.mainZone ?? ""}`;
+    if (key === loadedRev || entries === undefined || duty === undefined) return;
     setLoadedRev(key);
     if (mine) {
       if (zoneByKey(mine.zone)) setZoneKey(mine.zone);
@@ -64,12 +65,14 @@ export function Whiteboard() {
       setPmPost(mine.pmPost);
       setStatus(asStatus(mine.status));
     } else {
+      // No card yet today: start where this person usually works.
+      if (duty?.mainZone && zoneByKey(duty.mainZone)) setZoneKey(duty.mainZone);
       setUnit("");
       setAmPost("");
       setPmPost("");
       setStatus("on_track");
     }
-  }, [mine, day, entries, loadedRev]);
+  }, [mine, day, entries, duty, loadedRev]);
 
   const zone = zoneByKey(zoneKey);
   const zoneUnits = zone ? unitsInZone(zone, rem.analyzers, rem.lvccItems) : [];
@@ -139,6 +142,11 @@ export function Whiteboard() {
             <span className="text-sm text-slate-300">Where I'm working today</span>
             <select className={field} value={zoneKey} onChange={(e) => chooseZone(e.target.value)} disabled={busy}>
               <option value="">Choose a zone…</option>
+              {duty && duty.trainedZones.length > 0 && (
+                <optgroup label="My zones">
+                  {duty.trainedZones.map((k) => <option key={`mine:${k}`} value={k}>{k}{k === duty.mainZone ? " (main duty)" : ""}</option>)}
+                </optgroup>
+              )}
               {products.map((p) => (
                 <optgroup key={p} label={p}>
                   {ZONES.filter((z) => z.product === p).map((z) => <option key={z.key} value={z.key}>{z.stage}</option>)}

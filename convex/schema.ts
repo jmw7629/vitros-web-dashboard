@@ -142,6 +142,25 @@ export default defineSchema({
     after: v.object({ focus: v.string(), zone: v.optional(v.string()), amPost: v.optional(v.string()), pmPost: v.optional(v.string()), units: v.array(v.string()), status: v.string(), revision: v.number() }),
   }).index("by_correlationId", ["correlationId"]).index("by_entry", ["entryId"]),
 
+  // Zones each employee is trained on and their main duty. Keyed by the convex_employees UUID.
+  employeeDuties: defineTable({
+    employeeId: v.string(),
+    trainedZones: v.array(v.string()),
+    mainZone: v.optional(v.string()),
+    revision: v.number(),
+    updatedAt: v.number(),
+    updatedBy: v.id("users"),
+  }).index("by_employee", ["employeeId"]),
+
+  employeeDutyAudit: defineTable({
+    employeeId: v.string(),
+    actor: v.id("users"),
+    at: v.number(),
+    correlationId: v.string(),
+    before: v.optional(v.object({ trainedZones: v.array(v.string()), mainZone: v.optional(v.string()), revision: v.number() })),
+    after: v.object({ trainedZones: v.array(v.string()), mainZone: v.optional(v.string()), revision: v.number() }),
+  }).index("by_correlationId", ["correlationId"]).index("by_employee", ["employeeId"]),
+
   employees: defineTable({
     name: v.string(),
     initials: v.string(),

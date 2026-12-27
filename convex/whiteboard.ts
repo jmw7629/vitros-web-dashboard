@@ -4,6 +4,7 @@ import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { requireCapability } from "./authGuard";
 import { resolveServerIdentity } from "./roleIdentity";
+import { ZONE_KEYS } from "./workZones";
 
 /**
  * The Whiteboard: each engineer's card for the day, one per person per day: the zone they are
@@ -68,7 +69,7 @@ export const post = mutation({
     const zone = args.zone.trim();
     const amPost = args.amPost.trim();
     const pmPost = args.pmPost.trim();
-    if (!zone || zone.length > 80) throw new ConvexError({ code: "NO_ZONE", message: "Choose where you are working today." });
+    if (!ZONE_KEYS.has(zone)) throw new ConvexError({ code: "NO_ZONE", message: "Choose where you are working today." });
     if (!amPost && !pmPost) throw new ConvexError({ code: "EMPTY", message: "Write your AM or PM post." });
     if (amPost.length > POST_MAX || pmPost.length > POST_MAX) throw new ConvexError({ code: "TOO_LONG", message: `Keep each post under ${POST_MAX} characters.` });
     // Kept for older readers of the card: the latest post is the card's summary line.
