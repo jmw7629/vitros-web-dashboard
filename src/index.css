@@ -577,19 +577,21 @@ html[data-theme="dark"] { --exec-edge: rgb(255 255 255 / 0.16); }
 html[data-theme="dark"] :is(.border, .border-t, .border-b, .border-l, .border-r, .divide-y > *) { border-color: var(--v-cardBorder, #3a3a3c); }
 
 /* Boxes hug their text, and a group of more than four becomes one scrolling line. */
-:is(.flex-wrap, .grid):has(> :is(button, a, label):nth-child(5)) {
+:is(.flex-wrap, .grid):has(> :is(button, a):nth-child(5)) {
   display: flex !important;
   flex-wrap: nowrap !important;
   gap: 0.375rem;
   overflow-x: auto;
+  max-width: 100%;
+  min-width: 0;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
   scrollbar-width: none;
   -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
           mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
 }
-:is(.flex-wrap, .grid):has(> :is(button, a, label):nth-child(5))::-webkit-scrollbar { display: none; }
-:is(.flex-wrap, .grid):has(> :is(button, a, label):nth-child(5)) > * {
+:is(.flex-wrap, .grid):has(> :is(button, a):nth-child(5))::-webkit-scrollbar { display: none; }
+:is(.flex-wrap, .grid):has(> :is(button, a):nth-child(5)) > * {
   flex: 0 0 auto !important;
   width: auto !important;
   min-width: 0 !important;
