@@ -252,7 +252,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   // Apply theme CSS variables and tailwind dark class
   useEffect(() => {
     applyThemeCSSVars(palette);
-    document.documentElement.dataset.theme = themeMode;
+    document.documentElement.setAttribute?.("data-theme", themeMode);
     if (themeMode === "light") {
       document.documentElement.classList.remove("dark");
     } else {
