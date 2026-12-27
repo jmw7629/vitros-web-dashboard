@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../../../convex/_generated/api";
+import { type OnIt, WhiteboardInProcess } from "../../components/vitros/WhiteboardInProcess";
 
 type Status = "on_track" | "blocked" | "done" | "out";
 const STATUSES: { value: Status; label: string; tone: string }[] = [
@@ -61,6 +62,36 @@ export function Whiteboard() {
     }
   };
 
+  // Who has each serial on their card today (people marked out are not on anything).
+  const onIt = useMemo<OnIt>(() => {
+    const map: OnIt = new Map();
+    for (const e of entries ?? []) {
+      if (e.status === "out") continue;
+      for (const u of e.units) map.set(u.toUpperCase(), [...(map.get(u.toUpperCase()) ?? []), e.initials]);
+    }
+    return map;
+  }, [entries]);
+  const mySerials = useMemo(() => new Set((mine?.units ?? []).map((u) => u.toUpperCase())), [mine]);
+
+  // Add a unit to my card without losing anything already typed into the form.
+  const join = async (serial: string) => {
+    const nextUnits = [...new Set([...units.split(/[,\n]/).map((u) => u.trim()).filter(Boolean), serial])];
+    const nextFocus = focus.trim() || `Working on ${serial}`;
+    const nextStatus: Status = status === "out" ? "on_track" : status;
+    setMessage(null);
+    try {
+      await post({ day, focus: nextFocus, units: nextUnits, status: nextStatus, correlationId: requestId });
+      setRequestId(crypto.randomUUID());
+      setFocus(nextFocus);
+      setUnits(nextUnits.join(", "));
+      setStatus(nextStatus);
+      setMessage({ ok: true, text: `${serial} added to your card.` });
+    } catch (e) {
+      const text = e instanceof ConvexError && typeof e.data?.message === "string" ? e.data.message : "Couldn't add the unit. Check your connection and try again.";
+      setMessage({ ok: false, text });
+    }
+  };
+
   const pretty = new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
   const field = "w-full rounded-xl bg-slate-900/70 border border-white/10 px-4 py-3 text-base text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-400";
 
@@ -70,6 +101,8 @@ export function Whiteboard() {
         <h1 className="text-3xl font-semibold tracking-tight text-white">The Whiteboard</h1>
         <p className="text-slate-400">{pretty} · what everyone is working on today</p>
       </header>
+
+      <WhiteboardInProcess onIt={onIt} canWrite mySerials={mySerials} onJoin={join} />
 
       <section aria-labelledby="my-update" className="rounded-2xl border border-white/10 bg-slate-800/60 p-5 space-y-4">
         <h2 id="my-update" className="text-lg font-semibold text-white">{mine ? "Update my card" : "Post my update for today"}</h2>
@@ -102,7 +135,7 @@ export function Whiteboard() {
       </section>
 
       <section aria-labelledby="board">
-        <h2 id="board" className="sr-only">Today's board</h2>
+        <h2 id="board" className="text-lg font-semibold text-white mb-3">Where everyone is today</h2>
         {entries === undefined ? (
           <p className="text-slate-400" role="status">Loading today's board…</p>
         ) : entries.length === 0 ? (

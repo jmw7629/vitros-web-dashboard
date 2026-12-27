@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { MenuGlyph } from "./MenuGlyph";
 import { cn } from "../lib/utils";
 import { X } from "lucide-react";
 import { useRole } from "../hooks/useRole";
@@ -74,11 +75,9 @@ export function AppSidebar({ isOpen = true, onClose = () => {} }: AppSidebarProp
         key={item.path}
         onClick={() => handleNav(item.path)}
         className={cn(
-          "flex items-center gap-3 w-full px-3 py-2 rounded-xl text-left transition-all",
-          isActive
-            ? "bg-white/10 ring-1 ring-white/10"
-            : "hover:bg-white/5"
+          "flex items-center gap-3 w-full px-3 py-2 text-left transition-colors rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400",
         )}
+        aria-current={isActive ? "page" : undefined}
       >
         {/* Drag handle dots */}
         <div className="flex flex-col gap-0.5 opacity-30">
@@ -87,12 +86,7 @@ export function AppSidebar({ isOpen = true, onClose = () => {} }: AppSidebarProp
           <div className="flex gap-0.5"><span className="w-1 h-1 rounded-full bg-slate-400"/><span className="w-1 h-1 rounded-full bg-slate-400"/></div>
         </div>
         {/* 3D gradient icon */}
-        <div className={cn(
-          "w-8 h-8 rounded-xl flex items-center justify-center text-[15px] shrink-0 bg-gradient-to-br shadow-lg",
-          item.iconBg
-        )}>
-          {item.icon}
-        </div>
+        <MenuGlyph icon={item.icon} iconBg={item.iconBg} seed={item.path} active={isActive} />
         <span className={cn(
           "text-[13px] truncate",
           isActive ? "text-white font-semibold" : "text-slate-300"
@@ -159,18 +153,16 @@ export function AppSidebar({ isOpen = true, onClose = () => {} }: AppSidebarProp
           <button
             onClick={() => setShowThemePicker(!showThemePicker)}
             className={cn(
-              "flex items-center gap-3 w-full px-3 py-2 rounded-xl text-left transition-all",
-              showThemePicker ? "bg-white/10 ring-1 ring-white/10" : "hover:bg-white/5"
+              "flex items-center gap-3 w-full px-3 py-2 text-left transition-colors rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400",
             )}
+            aria-expanded={showThemePicker}
           >
             <div className="flex flex-col gap-0.5 opacity-30">
               <div className="flex gap-0.5"><span className="w-1 h-1 rounded-full bg-slate-400"/><span className="w-1 h-1 rounded-full bg-slate-400"/></div>
               <div className="flex gap-0.5"><span className="w-1 h-1 rounded-full bg-slate-400"/><span className="w-1 h-1 rounded-full bg-slate-400"/></div>
               <div className="flex gap-0.5"><span className="w-1 h-1 rounded-full bg-slate-400"/><span className="w-1 h-1 rounded-full bg-slate-400"/></div>
             </div>
-            <div className="w-8 h-8 rounded-xl flex items-center justify-center text-[15px] shrink-0 bg-gradient-to-br from-purple-500 to-pink-600 shadow-lg">
-              🎨
-            </div>
+            <MenuGlyph icon="🎨" iconBg="from-purple-500 to-pink-600" seed="theme" active={showThemePicker} />
             <span className="text-[13px] text-slate-300">Theme</span>
           </button>
 
@@ -185,10 +177,7 @@ export function AppSidebar({ isOpen = true, onClose = () => {} }: AppSidebarProp
                     key={key}
                     onClick={() => { setThemeMode(key); }}
                     className="flex items-center gap-2.5 w-full px-3 py-1.5 rounded-lg transition-all text-left"
-                    style={{
-                      backgroundColor: active ? `${palette.accentBlue}22` : "transparent",
-                      border: active ? `1px solid ${palette.accentBlue}44` : "1px solid transparent",
-                    }}
+                    aria-pressed={active}
                   >
                     <div className="flex gap-1 shrink-0">
                       <div className="w-3.5 h-3.5 rounded-full" style={{ backgroundColor: p.pageBg, border: `1px solid ${p.cardBorder}` }} />
@@ -208,16 +197,14 @@ export function AppSidebar({ isOpen = true, onClose = () => {} }: AppSidebarProp
           {/* Logout */}
           <button
             onClick={handleLogout}
-            className="flex items-center gap-3 w-full px-3 py-2 rounded-xl text-left transition-all hover:bg-red-500/10"
+            className="flex items-center gap-3 w-full px-3 py-2 text-left transition-colors rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400"
           >
             <div className="flex flex-col gap-0.5 opacity-30">
               <div className="flex gap-0.5"><span className="w-1 h-1 rounded-full bg-slate-400"/><span className="w-1 h-1 rounded-full bg-slate-400"/></div>
               <div className="flex gap-0.5"><span className="w-1 h-1 rounded-full bg-slate-400"/><span className="w-1 h-1 rounded-full bg-slate-400"/></div>
               <div className="flex gap-0.5"><span className="w-1 h-1 rounded-full bg-slate-400"/><span className="w-1 h-1 rounded-full bg-slate-400"/></div>
             </div>
-            <div className="w-8 h-8 rounded-xl flex items-center justify-center text-[15px] shrink-0 bg-gradient-to-br from-red-500 to-red-700 shadow-lg">
-              🚪
-            </div>
+            <MenuGlyph icon="🚪" iconBg="from-red-500 to-red-700" seed="logout" />
             <span className="text-[13px] text-red-400">Logout</span>
           </button>
 
