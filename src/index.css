@@ -557,29 +557,29 @@ button:is(.bg-indigo-600, .bg-emerald-600, .bg-sky-600, .bg-rose-600):active:not
 
 /* Graphite (the "dark" slot): re-tint the fixed Tailwind slate/indigo utilities used
    across pages to neutral space grey and system blue, so the scheme reaches every screen. */
-html[data-theme="dark"] {
+html:is([data-theme="dark"], :not([data-theme])) {
   --color-slate-50: #f5f5f7; --color-slate-100: #e8e8ed; --color-slate-200: #d2d2d7; --color-slate-300: #c7c7cc;
-  --color-slate-400: #a1a1a6; --color-slate-500: #86868b; --color-slate-600: #48484a; --color-slate-700: #3a3a3c;
-  --color-slate-800: #2c2c2e; --color-slate-900: #1c1c1e; --color-slate-950: #0a0a0c;
-  --color-gray-800: #2c2c2e; --color-gray-900: #1c1c1e;
+  --color-slate-400: #a1a1a6; --color-slate-500: #86868b; --color-slate-600: #5a6272; --color-slate-700: #4a5160;
+  --color-slate-800: #2f3644; --color-slate-900: #252a33; --color-slate-950: #14171d;
+  --color-gray-800: #2f3644; --color-gray-900: #252a33;
   --color-indigo-300: #8ec5ff; --color-indigo-400: #409cff; --color-indigo-500: #0a84ff; --color-indigo-600: #0071e3; --color-indigo-700: #0060c0;
-  --color-blue-900: #1c1c1e; --color-blue-950: #0a0a0c; --color-indigo-900: #1c1c1e; --color-indigo-950: #0a0a0c;
+  --color-blue-900: #1a2a44; --color-blue-950: #14171d; --color-indigo-900: #1a2a44; --color-indigo-950: #14171d;
   --color-blue-500: #0a84ff; --color-blue-600: #0071e3; --color-blue-700: #0060c0;
 }
-html[data-theme="dark"] .exec-canvas {
+html:is([data-theme="dark"], :not([data-theme])) .exec-canvas {
   background-image:
     radial-gradient(1100px 520px at 50% -12%, rgb(255 255 255 / 0.06), transparent 70%),
     radial-gradient(800px 420px at 100% 0%, rgb(200 161 101 / 0.07), transparent 70%);
 }
 
 /* Defined lines: every hairline and divider is visible against graphite. */
-html[data-theme="dark"] { --exec-edge: rgb(255 255 255 / 0.16); }
-html[data-theme="dark"] :is(.border, .border-t, .border-b, .border-l, .border-r, .divide-y > *) { border-color: var(--v-cardBorder, #3a3a3c); }
+html:is([data-theme="dark"], :not([data-theme])) { --exec-edge: rgb(255 255 255 / 0.16); }
+html:is([data-theme="dark"], :not([data-theme])) :is(.border, .border-t, .border-b, .border-l, .border-r, .divide-y > *) { border-color: var(--v-cardBorder, #3a3a3c); }
 
 /* Boxes hug their text, and a group of more than four becomes one scrolling line. */
-:is(.flex-wrap, .grid):has(> :is(button, a):nth-child(5)) {
-  display: flex !important;
+.flex-wrap:has(> :is(button, a):nth-child(5)) {
   flex-wrap: nowrap !important;
+  align-items: center !important;
   gap: 0.375rem;
   overflow-x: auto;
   max-width: 100%;
@@ -590,10 +590,12 @@ html[data-theme="dark"] :is(.border, .border-t, .border-b, .border-l, .border-r,
   -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
           mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
 }
-:is(.flex-wrap, .grid):has(> :is(button, a):nth-child(5))::-webkit-scrollbar { display: none; }
-:is(.flex-wrap, .grid):has(> :is(button, a):nth-child(5)) > * {
+.flex-wrap:has(> :is(button, a):nth-child(5))::-webkit-scrollbar { display: none; }
+.flex-wrap:has(> :is(button, a):nth-child(5)) > * {
   flex: 0 0 auto !important;
   width: auto !important;
+  height: auto !important;
+  align-self: center !important;
   min-width: 0 !important;
   white-space: nowrap;
   scroll-snap-align: start;
@@ -628,3 +630,187 @@ html[data-theme="dark"] :is(.border, .border-t, .border-b, .border-l, .border-r,
   animation: menu-glyph-shine 7s ease-in-out infinite;
 }
 .exec-mark.rounded-\[22px\] svg { width: 3.25rem; height: 3.25rem; color: inherit !important; }
+
+/* Graphite, lifted: silver-lit surfaces and edges, blue that reads, separation between layers. */
+html:is([data-theme="dark"], :not([data-theme])) .exec-surface, html:is([data-theme="dark"], :not([data-theme])) .card-embossed.card-embossed {
+  background-image: linear-gradient(180deg, rgb(220 226 236 / 0.10), rgb(220 226 236 / 0.02) 40%, transparent 70%);
+  box-shadow:
+    inset 0 1px 0 rgb(230 236 245 / 0.28),
+    0 0 0 1px rgb(168 176 190 / 0.28),
+    0 2px 4px rgb(0 0 0 / 0.35),
+    0 12px 28px -12px rgb(0 0 0 / 0.6);
+}
+html:is([data-theme="dark"], :not([data-theme])) .exec-glass { border-bottom: 1px solid rgb(168 176 190 / 0.3) !important; }
+html:is([data-theme="dark"], :not([data-theme])) .exec-canvas {
+  background-image:
+    radial-gradient(1200px 600px at 50% -15%, rgb(10 132 255 / 0.20), transparent 70%),
+    radial-gradient(900px 500px at 100% 10%, rgb(192 200 214 / 0.10), transparent 70%),
+    linear-gradient(180deg, #1a1d24, #121419 60%);
+}
+
+/* ════════ macOS dark window ════════
+   Mid-grey window, lighter grouped panels, silver hairlines, blue selection.
+   Applies to the Graphite theme (and to pages rendered without a theme provider). */
+html:is([data-theme="dark"], :not([data-theme])) {
+  --mac-window: #1d1e22;
+  --mac-panel: #2a2c32;
+  --mac-raised: #34373e;
+  --mac-hair: rgb(205 211 221 / 0.20);
+  --mac-hair-strong: rgb(205 211 221 / 0.34);
+  --mac-silver: #c9cfd8;
+  --mac-blue: #0a84ff;
+  --v-pageBg: #1d1e22; --v-cardBg: #2a2c32; --v-cardBorder: #474b55; --v-borderColor: #474b55;
+  --v-textSecondary: #c3c8d0; --v-textMuted: #9097a3; --v-inputBg: #222429;
+  --v-navBg: #26282d; --v-navBorder: #474b55; --v-sidebarBg: #23252a; --v-sidebarActiveBg: #0a84ff;
+  --color-slate-700: #474b55; --color-slate-800: #34373e; --color-slate-900: #2a2c32; --color-slate-950: #1d1e22;
+  color-scheme: dark;
+}
+html:is([data-theme="dark"], :not([data-theme])) body { background: var(--mac-window); }
+html:is([data-theme="dark"], :not([data-theme])) .exec-canvas {
+  background-image:
+    radial-gradient(1400px 700px at 50% -20%, rgb(10 132 255 / 0.16), transparent 70%),
+    linear-gradient(180deg, #24262b 0%, #1d1e22 45%);
+}
+
+/* Panels: lighter than the window, silver hairline, a lit top edge. */
+html:is([data-theme="dark"], :not([data-theme])) :is(.exec-surface, .card-embossed.card-embossed) {
+  background-color: var(--mac-panel) !important;
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 38%) !important;
+  border: 1px solid var(--mac-hair) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.10), 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 24px -14px rgb(0 0 0 / 0.65) !important;
+}
+html:is([data-theme="dark"], :not([data-theme])) .card-embossed.card-embossed { border-left-width: 4px !important; }
+
+/* Title bar and toolbar: vibrant grey glass with a crisp bottom hairline. */
+html:is([data-theme="dark"], :not([data-theme])) .exec-glass {
+  background-color: rgb(42 44 50 / 0.78) !important;
+  border-bottom: 1px solid var(--mac-hair-strong) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 0 rgb(0 0 0 / 0.5);
+}
+
+/* Sidebar: a macOS source list. */
+html:is([data-theme="dark"], :not([data-theme])) .exec-sheet {
+  background-color: rgb(35 37 42 / 0.86) !important;
+  border-right: 1px solid var(--mac-hair-strong);
+}
+.exec-sheet :is(a, button)[aria-current="page"] {
+  background: linear-gradient(180deg, #2b93ff, #0a74e6) !important;
+  color: #fff !important; border-radius: 8px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 1px 2px rgb(0 0 0 / 0.4);
+}
+.exec-sheet :is(a, button)[aria-current="page"] * { color: #fff !important; }
+.exec-sheet :is(a, button):not([aria-current="page"]):hover { background: rgb(255 255 255 / 0.07); border-radius: 8px; }
+.exec-sheet [aria-roledescription="sortable"], .exec-sheet [data-drag-handle], .exec-sheet .cursor-grab { opacity: 0.28; }
+.exec-sheet .cursor-grab:hover { opacity: 0.7; }
+.exec-sheet h2 { font-size: 15px; letter-spacing: -0.01em; }
+
+/* Text fields and pop-up buttons. */
+html:is([data-theme="dark"], :not([data-theme])) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea, .rw-field) {
+  background-color: rgb(0 0 0 / 0.22) !important;
+  border: 1px solid var(--mac-hair-strong) !important;
+  border-radius: 7px;
+  color: #f2f3f5;
+  box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.35);
+}
+html:is([data-theme="dark"], :not([data-theme])) :is(input, select, textarea, .rw-field):focus-visible {
+  outline: none !important;
+  border-color: var(--mac-blue) !important;
+  box-shadow: 0 0 0 3px rgb(10 132 255 / 0.45), inset 0 1px 1px rgb(0 0 0 / 0.35) !important;
+}
+html:is([data-theme="dark"], :not([data-theme])) select {
+  appearance: none; padding-right: 1.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' viewBox='0 0 10 14'%3E%3Cpath d='M1 5l4-4 4 4M1 9l4 4 4-4' fill='none' stroke='%23c9cfd8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important; background-position: right 0.6rem center !important;
+}
+
+/* Secondary push buttons: silver-edged, lit from above. */
+html:is([data-theme="dark"], :not([data-theme])) button:is(.border, [class*="border-white"], [class*="bg-white/"], [class*="bg-slate-6"], [class*="bg-slate-7"]):not([aria-current="page"]):not([role="switch"]):not([role="tab"]):not(.card-embossed):not(.exec-surface):not(.rounded-xl):not(.rounded-2xl):not([class*="p-4"]):not([class*="p-3 "]) {
+  background-image: linear-gradient(180deg, #4a4e57, #3c3f47) !important;
+  border: 1px solid rgb(255 255 255 / 0.14) !important;
+  color: #f2f3f5;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(0 0 0 / 0.4);
+}
+html:is([data-theme="dark"], :not([data-theme])) button:is(.border, [class*="border-white"], [class*="bg-white/"], [class*="bg-slate-6"], [class*="bg-slate-7"]):not(:disabled):active { background-image: linear-gradient(180deg, #3c3f47, #45484f) !important; }
+
+/* Segmented controls and pressed toggles. */
+html:is([data-theme="dark"], :not([data-theme])) :is([role="tablist"], .rw-seg) {
+  background: rgb(0 0 0 / 0.25) !important; border: 1px solid var(--mac-hair); border-radius: 8px; padding: 2px;
+}
+html:is([data-theme="dark"], :not([data-theme])) :is([role="tab"][aria-selected="true"], [role="tab"][data-state="active"], button[aria-pressed="true"]) {
+  background: linear-gradient(180deg, #5a5e68, #4a4e57) !important; color: #fff !important; border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(0 0 0 / 0.45) !important;
+}
+
+/* Tables: grouped list headers and inset separators. */
+html:is([data-theme="dark"], :not([data-theme])) thead th {
+  background: var(--mac-raised) !important; color: var(--mac-silver) !important;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+  border-bottom: 1px solid var(--mac-hair-strong) !important;
+}
+html:is([data-theme="dark"], :not([data-theme])) tbody tr { border-bottom: 1px solid var(--mac-hair) !important; }
+html:is([data-theme="dark"], :not([data-theme])) tbody tr:nth-child(even) { background: rgb(255 255 255 / 0.025); }
+html:is([data-theme="dark"], :not([data-theme])) tbody tr:hover { background: rgb(10 132 255 / 0.12); }
+
+/* Sheets and dialogs float above the window. */
+html:is([data-theme="dark"], :not([data-theme])) .exec-dialog {
+  background-color: #2e3036 !important; border: 1px solid var(--mac-hair-strong) !important;
+}
+/* Section labels read as silver captions. */
+html:is([data-theme="dark"], :not([data-theme])) :is(.uppercase.tracking-wider, .uppercase.tracking-wide) { color: var(--mac-silver); }
+
+/* Every small gradient icon tile in the app becomes a freestanding isometric glyph. */
+html:is([data-theme="dark"], :not([data-theme])) [class*="bg-gradient-to-"]:is(.p-1, .p-1\.5, .p-2, .p-2\.5, .p-3, .w-8, .w-9, .w-10, .w-11, .w-12, .w-14):not(button):not(.exec-mark) {
+  background: none !important; box-shadow: none !important; border: 0 !important;
+  transform: perspective(160px) rotateX(18deg) rotateY(-22deg);
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.3)) drop-shadow(1px 2px 0 rgb(0 0 0 / 0.45)) drop-shadow(0 6px 8px rgb(0 0 0 / 0.5));
+  animation: menu-glyph-shine 7s ease-in-out infinite;
+  font-size: 1.5rem; line-height: 1;
+}
+html:is([data-theme="dark"], :not([data-theme])) [class*="bg-gradient-to-"]:is(.p-1, .p-1\.5, .p-2, .p-2\.5, .p-3, .w-8, .w-9, .w-10, .w-11, .w-12, .w-14):not(button):not(.exec-mark) svg { color: var(--tw-gradient-from, #0a84ff); }
+/* Panels are tiles: card colour with silver edge whatever their inline style. */
+html:is([data-theme="dark"], :not([data-theme])) :is(button, a, div).rounded-xl[style*="border"] {
+  background-color: var(--mac-panel) !important;
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 40%);
+  border: 1px solid var(--mac-hair) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), 0 1px 2px rgb(0 0 0 / 0.3);
+}
+/* No boxes inside boxes: rows within a panel become a hairline-separated list. */
+html:is([data-theme="dark"], :not([data-theme])) :is(.exec-surface, .rounded-xl, .rounded-2xl) :is(div, li, a):is([class*="rounded-lg"], [class*="rounded-md"]):is(.border, [style*="border"]) {
+  border: 0 !important;
+  border-bottom: 1px solid var(--mac-hair) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html:is([data-theme="dark"], :not([data-theme])) :is(.exec-surface, .rounded-xl, .rounded-2xl) :is(div, li, a):is([class*="rounded-lg"], [class*="rounded-md"]):is(.border, [style*="border"]):last-child { border-bottom: 0 !important; }
+
+/* ════════ Depth of field ════════
+   Whatever is in front stays sharp; the window behind recedes, softens and dims. */
+#root > * { transition: filter 360ms var(--exec-ease), transform 360ms var(--exec-ease); transform-origin: 50% 30%; }
+body:has(:is([role="dialog"], [role="alertdialog"])[data-state="open"]) #root > *,
+body:has(.exec-sheet.translate-x-0) #root .exec-canvas > main {
+  filter: blur(3px) saturate(0.85) brightness(0.8);
+}
+[data-slot="dialog-overlay"], .fixed.inset-0[class*="bg-black/"] {
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+}
+/* The window has a lens: edges fall off into soft vignette, the centre is in focus. */
+.exec-canvas::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(120% 90% at 50% 35%, transparent 55%, rgb(0 0 0 / 0.38) 100%);
+}
+.exec-canvas > * { position: relative; z-index: 1; }
+.exec-canvas > .print\:hidden { z-index: 40; }
+/* Hovered surfaces come forward in focus. */
+@media (hover: hover) {
+  .exec-surface:is(button, a):hover, .card-embossed.card-embossed:hover, .rounded-xl[style*="border"]:is(button, a):hover {
+    transform: translateY(-3px) scale(1.012);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 0 0 1px rgb(10 132 255 / 0.45), 0 18px 36px -14px rgb(0 0 0 / 0.75) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root > * { transition: none; }
+  body:has(:is([role="dialog"], [role="alertdialog"])[data-state="open"]) #root > * { transform: none; }
+}
+@media print { #root > * { filter: none !important; transform: none !important; } .exec-canvas::before { display: none; } }

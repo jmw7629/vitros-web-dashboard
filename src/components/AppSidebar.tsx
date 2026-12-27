@@ -75,16 +75,10 @@ export function AppSidebar({ isOpen = true, onClose = () => {} }: AppSidebarProp
         key={item.path}
         onClick={() => handleNav(item.path)}
         className={cn(
-          "flex items-center gap-3 w-full px-3 py-2 text-left transition-colors rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400",
+          "flex items-center gap-3 w-full px-2.5 py-1.5 text-left transition-colors rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400",
         )}
         aria-current={isActive ? "page" : undefined}
       >
-        {/* Drag handle dots */}
-        <div className="flex flex-col gap-0.5 opacity-30">
-          <div className="flex gap-0.5"><span className="w-1 h-1 rounded-full bg-slate-400"/><span className="w-1 h-1 rounded-full bg-slate-400"/></div>
-          <div className="flex gap-0.5"><span className="w-1 h-1 rounded-full bg-slate-400"/><span className="w-1 h-1 rounded-full bg-slate-400"/></div>
-          <div className="flex gap-0.5"><span className="w-1 h-1 rounded-full bg-slate-400"/><span className="w-1 h-1 rounded-full bg-slate-400"/></div>
-        </div>
         {/* 3D gradient icon */}
         <MenuGlyph icon={item.icon} iconBg={item.iconBg} seed={item.path} active={isActive} />
         <span className={cn(
