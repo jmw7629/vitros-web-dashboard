@@ -23,7 +23,7 @@ export function VitrosLayout() {
   const sectionLabel = routeLabels[location.pathname] || (isRem ? "REM Tracker" : "Inventory");
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundColor: palette.pageBg }}>
+    <div className="exec-canvas min-h-screen flex flex-col">
       <div className="print:hidden">
         <TopNavBar onMenuToggle={() => setSidebarOpen(true)} />
         <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
@@ -32,14 +32,14 @@ export function VitrosLayout() {
       {/* Content below top nav */}
       <main className="flex-1 mt-[48px] print:mt-0">
         {/* Sub-header with hamburger + section label */}
-        <div className="flex items-center gap-3 px-4 py-2 border-b print:hidden" style={{ backgroundColor: palette.cardBg, borderColor: palette.cardBorder }}>
+        <div className="exec-glass sticky top-[48px] z-30 flex items-center gap-3 px-4 py-2 border-b print:hidden">
           <button
             onClick={() => setSidebarOpen(true)}
             className="p-1.5 rounded-lg hover:bg-white/10 transition-colors"
           >
             <Menu className="w-5 h-5" style={{ color: palette.textMuted }} />
           </button>
-          <span className="text-sm font-semibold" style={{ color: palette.textSecondary }}>{sectionLabel}</span>
+          <span className="text-[15px] font-semibold tracking-tight" style={{ color: palette.textPrimary }}>{sectionLabel}</span>
         </div>
 
         <div className="print:hidden"><InstallAppBanner /></div>

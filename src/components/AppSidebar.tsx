@@ -102,14 +102,14 @@ export function AppSidebar({ isOpen = true, onClose = () => {} }: AppSidebarProp
       {/* Backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-50 transition-opacity"
+          className="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-50 transition-opacity"
           onClick={onClose}
         />
       )}
       {/* Sidebar panel */}
       <div
         className={cn(
-          "fixed top-0 left-0 bottom-0 w-[300px] z-50 flex flex-col transition-transform duration-300 ease-in-out",
+          "exec-sheet fixed top-0 left-0 bottom-0 w-[300px] z-50 flex flex-col transition-transform duration-300 ease-in-out",
           isOpen ? "translate-x-0" : "-translate-x-full"
         )}
         style={{ backgroundColor: theme.sidebarBg }}

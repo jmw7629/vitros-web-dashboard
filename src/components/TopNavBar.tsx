@@ -29,11 +29,10 @@ export function TopNavBar({ onMenuToggle }: TopNavBarProps) {
   const inventoryDefaultRoute = getRoleDefaultRoute(role as RoleName, publishedValues);
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-40 flex items-center h-[48px] px-3 border-b"
-      style={{ backgroundColor: palette.navBg, borderColor: palette.navBorder }}>
+    <header className="exec-glass fixed top-0 left-0 right-0 z-40 flex items-center h-[48px] px-3 border-b">
       {/* Logo */}
       <button onClick={onMenuToggle} aria-label={`Open ${appTitle} menu`} className="flex min-w-0 flex-1 items-center gap-2 mr-2 sm:flex-none sm:mr-4">
-        <div className="w-7 h-7 shrink-0 rounded-lg flex items-center justify-center text-white text-sm font-black"
+        <div className="exec-mark w-7 h-7 shrink-0 rounded-[9px] flex items-center justify-center text-white text-sm font-black"
           style={{ background: `linear-gradient(135deg, ${palette.accentBlue}, ${palette.iconPurple})` }}>
           R
         </div>
